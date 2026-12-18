@@ -933,6 +933,12 @@
     <string name="sponsor_block_category_self_promo">Unpaid/Self Promotion</string>
     <string name="sponsor_block_category_non_music">Music: Non-Music Section</string>
     <string name="sponsor_block_category_preview">Preview/Recap</string>
+    <string name="sponsor_block_category_exclusive_access">Exclusive Access / Sponsored Video</string>
+    <string name="sponsor_block_category_chapter">Chapters</string>
+    <string name="settings_category_sponsor_block_category_exclusive_access_summary">Shows a notice when the whole video is marked as sponsored or as made with exclusive access to a product or service.</string>
+    <string name="settings_category_sponsor_block_category_chapter_summary">Uses community-submitted SponsorBlock chapters when the video has none of its own.</string>
+    <string name="sponsor_block_exclusive_access_notice_title">Sponsored video</string>
+    <string name="sponsor_block_exclusive_access_notice">The SponsorBlock community marked this whole video as sponsored or as made with exclusive access to a product or service.</string>
     <string name="sponsor_block_category_filler">Filler Tangent/Jokes</string>
     <string name="sponsor_block_category_pending">Pending</string>
     <string name="sponsor_block_home_page_title">View Website</string>

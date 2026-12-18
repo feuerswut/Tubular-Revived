@@ -1635,6 +1635,8 @@
     <string name="sponsor_block_category_filler_key" translatable="false">sponsor_block_category_filler</string>
     <string name="sponsor_block_category_filler_mode_key" translatable="false">sponsor_block_category_filler_mode</string>
     <string name="sponsor_block_category_filler_color_key" translatable="false">sponsor_block_category_filler_color</string>
+    <string name="sponsor_block_category_exclusive_access_key" translatable="false">sponsor_block_category_exclusive_access</string>
+    <string name="sponsor_block_category_chapter_key" translatable="false">sponsor_block_category_chapter</string>
     <string name="sponsor_block_category_pending_key" translatable="false">sponsor_block_category_pending_key</string>
     <string name="sponsor_block_category_pending_color_key" translatable="false">sponsor_block_category_pending_color_key</string>
     <string name="sponsor_block_clear_whitelist_key" translatable="false">sponsor_block_clear_whitelist</string>

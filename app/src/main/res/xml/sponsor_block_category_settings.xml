@@ -329,6 +329,40 @@
 
     <PreferenceCategory
         android:layout="@layout/settings_category_header_layout"
+        android:title="@string/sponsor_block_category_exclusive_access">
+
+        <Preference
+            app:iconSpaceReserved="false"
+            android:summary="@string/settings_category_sponsor_block_category_exclusive_access_summary"
+            android:selectable="false"/>
+
+        <SwitchPreference
+            app:iconSpaceReserved="false"
+            android:defaultValue="true"
+            android:key="@string/sponsor_block_category_exclusive_access_key"
+            android:title="@string/settings_category_sponsor_block_category_enable_title"/>
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:layout="@layout/settings_category_header_layout"
+        android:title="@string/sponsor_block_category_chapter">
+
+        <Preference
+            app:iconSpaceReserved="false"
+            android:summary="@string/settings_category_sponsor_block_category_chapter_summary"
+            android:selectable="false"/>
+
+        <SwitchPreference
+            app:iconSpaceReserved="false"
+            android:defaultValue="true"
+            android:key="@string/sponsor_block_category_chapter_key"
+            android:title="@string/settings_category_sponsor_block_category_enable_title"/>
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:layout="@layout/settings_category_header_layout"
         android:title="@string/sponsor_block_category_pending">
 
         <Preference
@@ -343,4 +377,4 @@
             android:title="@string/settings_category_sponsor_block_category_color"/>
 
     </PreferenceCategory>
-</PreferenceScreen>
+</PreferenceScreen>

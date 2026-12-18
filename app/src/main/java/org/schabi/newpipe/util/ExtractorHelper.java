@@ -51,12 +51,20 @@ import org.schabi.newpipe.extractor.playlist.PlaylistInfo;
 import org.schabi.newpipe.extractor.returnyoutubedislike.ReturnYouTubeDislikeApiSettings;
 import org.schabi.newpipe.extractor.search.SearchInfo;
 import org.schabi.newpipe.extractor.sponsorblock.SponsorBlockApiSettings;
+import org.schabi.newpipe.extractor.sponsorblock.SponsorBlockCategory;
+import org.schabi.newpipe.extractor.sponsorblock.SponsorBlockSegment;
+import org.schabi.newpipe.extractor.stream.Description;
 import org.schabi.newpipe.extractor.stream.StreamInfo;
 import org.schabi.newpipe.extractor.stream.StreamInfoItem;
+import org.schabi.newpipe.extractor.stream.StreamSegment;
 import org.schabi.newpipe.extractor.suggestion.SuggestionExtractor;
+import org.schabi.newpipe.local.sponsorblock.SponsorBlockDataManager;
 import org.schabi.newpipe.util.text.TextLinkifier;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
 import io.reactivex.rxjava3.core.Maybe;
@@ -120,11 +128,61 @@ public final class ExtractorHelper {
                                                    final boolean forceLoad) {
         checkServiceId(serviceId);
         return checkCache(forceLoad, serviceId, url, InfoCache.Type.STREAM,
-                Single.fromCallable(() -> StreamInfo.getInfo(
-                        NewPipe.getService(serviceId),
-                        url,
-                        buildSponsorBlockApiSettings(context),
-                        buildReturnYouTubeDislikeApiSettings(context))));
+                Single.fromCallable(() -> {
+                    final SponsorBlockApiSettings sbSettings =
+                            buildSponsorBlockApiSettings(context);
+                    final StreamInfo info = StreamInfo.getInfo(
+                            NewPipe.getService(serviceId),
+                            url,
+                            sbSettings,
+                            buildReturnYouTubeDislikeApiSettings(context));
+                    if (sbSettings != null) {
+                        addLocalSponsorBlockSegments(context, info);
+                    }
+                    return info;
+                }));
+    }
+
+    private static void addLocalSponsorBlockSegments(final Context context,
+                                                     final StreamInfo info) {
+        try {
+            final List<SponsorBlockSegment> segments =
+                    new ArrayList<>(Arrays.asList(info.getSponsorBlockSegments()));
+            SponsorBlockDataManager.mergeInto(context, info.getUrl(), segments);
+
+            // chapters and the whole-video label are not skippable segments
+            final List<SponsorBlockSegment> skippable = new ArrayList<>();
+            final List<StreamSegment> chapters = new ArrayList<>();
+            boolean exclusiveAccess = false;
+            for (final SponsorBlockSegment s : segments) {
+                if (s.category == SponsorBlockCategory.CHAPTER) {
+                    chapters.add(new StreamSegment(s.description,
+                            (int) (s.startTime / 1000)));
+                } else if (s.category == SponsorBlockCategory.EXCLUSIVE_ACCESS) {
+                    exclusiveAccess = true;
+                } else {
+                    skippable.add(s);
+                }
+            }
+            info.setSponsorBlockSegments(skippable.toArray(new SponsorBlockSegment[0]));
+
+            if (!chapters.isEmpty() && info.getStreamSegments().isEmpty()) {
+                chapters.sort(Comparator.comparingInt(StreamSegment::getStartTimeSeconds));
+                info.setStreamSegments(chapters);
+            }
+            if (exclusiveAccess) {
+                final List<MetaInfo> metaInfo = new ArrayList<>(info.getMetaInfo());
+                metaInfo.add(new MetaInfo(
+                        context.getString(R.string.sponsor_block_exclusive_access_notice_title),
+                        new Description(
+                                context.getString(R.string.sponsor_block_exclusive_access_notice),
+                                Description.Type.PLAIN_TEXT),
+                        Collections.emptyList(), Collections.emptyList()));
+                info.setMetaInfo(metaInfo);
+            }
+        } catch (final RuntimeException e) {
+            Log.w("ExtractorHelper", "Could not load local SponsorBlock segments", e);
+        }
     }
 
     private static ReturnYouTubeDislikeApiSettings buildReturnYouTubeDislikeApiSettings(
@@ -432,6 +490,12 @@ public final class ExtractorHelper {
         result.includeFillerCategory =
                 prefs.getBoolean(context
                         .getString(R.string.sponsor_block_category_filler_key), false);
+        result.includeExclusiveAccessCategory =
+                prefs.getBoolean(context
+                        .getString(R.string.sponsor_block_category_exclusive_access_key), true);
+        result.includeChapterCategory =
+                prefs.getBoolean(context
+                        .getString(R.string.sponsor_block_category_chapter_key), true);
 
         return result;
     }

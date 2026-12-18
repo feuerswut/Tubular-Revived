@@ -160,6 +160,10 @@ public final class SponsorBlockHelper {
                     R.string.sponsor_block_category_filler);
             case PENDING -> context.getString(
                     R.string.sponsor_block_category_pending);
+            case EXCLUSIVE_ACCESS -> context.getString(
+                    R.string.sponsor_block_category_exclusive_access);
+            case CHAPTER -> context.getString(
+                    R.string.sponsor_block_category_chapter);
         };
     }
 
@@ -185,6 +189,7 @@ public final class SponsorBlockHelper {
                     .getString(R.string.sponsor_block_skip_filler_toast);
             case PENDING -> context
                     .getString(R.string.sponsor_block_skip_pending_toast);
+            case EXCLUSIVE_ACCESS, CHAPTER -> ""; // never skipped
         };
     }
 }

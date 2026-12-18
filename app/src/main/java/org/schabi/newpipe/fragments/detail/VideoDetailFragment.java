@@ -2794,6 +2794,12 @@ public final class VideoDetailFragment
 
                     currentInfo.removeSponsorBlockSegment("TEMP");
                     currentInfo.addSponsorBlockSegment(newSegment);
+                    // keep the segment locally, the server may not return it right away
+                    sponsorBlockDataManager
+                            .saveCustomSegment(currentInfo.getUrl(), newSegment)
+                            .subscribe(() -> { }, throwable ->
+                                    Log.w("VideoDetailFragment",
+                                            "Could not persist custom segment", throwable));
 
                     player.UIs().get(MainPlayerUi.class).ifPresent(
                             playerUi -> playerUi.onMarkSeekbarRequested(currentInfo));
