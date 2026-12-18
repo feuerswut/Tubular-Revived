@@ -35,9 +35,13 @@ class SlopEngine(val ruleSet: SlopRuleSet) {
 
         fun number(name: String): Double? = when (name) {
             "durationSeconds" -> s.durationSeconds?.toDouble()
+
             "viewCount" -> s.viewCount?.toDouble()
+
             "uploadAgeDays" -> s.uploadAgeDays?.toDouble()
+
             "uploadsPerWeek" -> s.uploadsPerWeek ?: channel?.uploadsPerWeek
+
             "channelAgeDays" -> channel?.createdAt?.let { created ->
                 runCatching {
                     ChronoUnit.DAYS.between(
@@ -46,6 +50,7 @@ class SlopEngine(val ruleSet: SlopRuleSet) {
                     ).toDouble()
                 }.getOrNull()
             }
+
             else -> null
         }
 
@@ -74,23 +79,28 @@ class SlopEngine(val ruleSet: SlopRuleSet) {
                 val p = Pattern.compile(raw, Pattern.CASE_INSENSITIVE or Pattern.UNICODE_CASE)
                 ({ f -> f.string(field)?.let { p.matcher(it).find() } == true })
             }
+
             "contains" -> {
                 val needle = (c.value as JsonPrimitive).content.lowercase(Locale.ROOT)
                 ({ f -> f.string(field)?.lowercase(Locale.ROOT)?.contains(needle) == true })
             }
+
             "lt", "gt" -> {
                 val limit = (c.value as JsonPrimitive).doubleOrNull ?: error("not a number")
                 val lt = c.op == "lt"
                 ({ f -> f.number(field)?.let { if (lt) it < limit else it > limit } == true })
             }
+
             "eq" -> {
                 val v = c.value as JsonPrimitive
                 ({ f -> matchesValue(f, field, v) })
             }
+
             "in" -> {
                 val values = (c.value as JsonArray).map { it as JsonPrimitive }
                 ({ f -> values.any { matchesValue(f, field, it) } })
             }
+
             else -> error("unknown op ${c.op}")
         }
     }

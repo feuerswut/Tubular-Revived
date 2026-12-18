@@ -18,6 +18,5 @@ object SlopLabelCache {
     }
 
     @JvmStatic
-    fun get(url: String?): AiContentLabel =
-        url?.let { cache.get(it) } ?: AiContentLabel.UNKNOWN
+    fun get(url: String?): AiContentLabel = url?.let { cache.get(it) } ?: AiContentLabel.UNKNOWN
 }

@@ -14,11 +14,9 @@ import org.schabi.newpipe.extractor.stream.StreamInfoItem
 object FilterSubjects {
     private const val MAX_DESCRIPTION = 2000
 
-    private fun ageDays(date: OffsetDateTime?): Long? =
-        date?.let { Duration.between(it, OffsetDateTime.now(ZoneOffset.UTC)).toDays().coerceAtLeast(0) }
+    private fun ageDays(date: OffsetDateTime?): Long? = date?.let { Duration.between(it, OffsetDateTime.now(ZoneOffset.UTC)).toDays().coerceAtLeast(0) }
 
-    private fun isoDate(date: OffsetDateTime?): String? =
-        date?.withOffsetSameInstant(ZoneOffset.UTC)?.toLocalDate()?.toString()
+    private fun isoDate(date: OffsetDateTime?): String? = date?.withOffsetSameInstant(ZoneOffset.UTC)?.toLocalDate()?.toString()
 
     private fun positive(value: Long): Long? = if (value >= 0) value else null
 

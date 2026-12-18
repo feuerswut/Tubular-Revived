@@ -17,7 +17,8 @@ object Ed25519 {
     private val D: BigInteger = BigInteger.valueOf(-121665)
         .multiply(BigInteger.valueOf(121666).modInverse(P)).mod(P)
     private val SQRT_M1: BigInteger = BigInteger.valueOf(2).modPow(
-        P.subtract(BigInteger.ONE).shiftRight(2), P
+        P.subtract(BigInteger.ONE).shiftRight(2),
+        P
     )
     private val TWO_D: BigInteger = D.shiftLeft(1).mod(P)
 
@@ -56,9 +57,8 @@ object Ed25519 {
         return q
     }
 
-    private fun equal(a: Point, b: Point): Boolean =
-        a.x.multiply(b.z).subtract(b.x.multiply(a.z)).mod(P).signum() == 0 &&
-            a.y.multiply(b.z).subtract(b.y.multiply(a.z)).mod(P).signum() == 0
+    private fun equal(a: Point, b: Point): Boolean = a.x.multiply(b.z).subtract(b.x.multiply(a.z)).mod(P).signum() == 0 &&
+        a.y.multiply(b.z).subtract(b.y.multiply(a.z)).mod(P).signum() == 0
 
     private fun recoverX(y: BigInteger, sign: Int): BigInteger? {
         if (y >= P) {
@@ -83,8 +83,7 @@ object Ed25519 {
         return x
     }
 
-    private fun littleEndian(bytes: ByteArray): BigInteger =
-        BigInteger(1, bytes.reversedArray())
+    private fun littleEndian(bytes: ByteArray): BigInteger = BigInteger(1, bytes.reversedArray())
 
     private fun decompress(bytes: ByteArray): Point? {
         if (bytes.size != 32) {

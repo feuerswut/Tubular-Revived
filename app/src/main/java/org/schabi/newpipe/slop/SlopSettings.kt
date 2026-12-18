@@ -42,8 +42,7 @@ object SlopSettings {
     const val DELETE_DATA = "slop_delete_data"
 
     @JvmStatic
-    fun prefs(context: Context): SharedPreferences =
-        PreferenceManager.getDefaultSharedPreferences(context)
+    fun prefs(context: Context): SharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
 
     @JvmStatic
     fun filterEnabled(context: Context): Boolean = prefs(context).getBoolean(FILTER_ENABLED, false)

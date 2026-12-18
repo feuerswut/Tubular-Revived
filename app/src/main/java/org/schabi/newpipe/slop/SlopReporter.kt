@@ -35,7 +35,10 @@ object SlopReporter {
     private const val MAX_DESCRIPTION = 2000
     private const val MAX_TAGS = 30
 
-    private val json = Json { explicitNulls = false; encodeDefaults = true }
+    private val json = Json {
+        explicitNulls = false
+        encodeDefaults = true
+    }
     private val mediaType = "application/json; charset=utf-8".toMediaType()
     private val scheduler = Executors.newSingleThreadScheduledExecutor()
 
@@ -49,9 +52,13 @@ object SlopReporter {
         val p = SlopSettings.prefs(context)
         return when (surface) {
             FilterSurface.RELATED -> p.getBoolean(SlopSettings.UPLOAD_RELATED, true)
+
             FilterSurface.SEARCH -> p.getBoolean(SlopSettings.UPLOAD_SEARCH, true)
+
             FilterSurface.LIST -> p.getBoolean(SlopSettings.UPLOAD_LIST, true)
+
             FilterSurface.PAGE -> p.getBoolean(SlopSettings.UPLOAD_PAGE, true)
+
             // never: the subscription feed would reveal the user's subscriptions
             FilterSurface.FEED, FilterSurface.UNKNOWN -> false
         }
@@ -59,8 +66,7 @@ object SlopReporter {
 
     /** Cheap pre-check for callers, to avoid building subjects when nothing will be sent. */
     @JvmStatic
-    fun wants(context: Context, surface: FilterSurface): Boolean =
-        surfaceAllowed(context, surface) && SlopConsent.uploadAllowed(context)
+    fun wants(context: Context, surface: FilterSurface): Boolean = surfaceAllowed(context, surface) && SlopConsent.uploadAllowed(context)
 
     /**
      * @param contextUrl related: the opened video; list: the list URL; search: ignored (never sent)

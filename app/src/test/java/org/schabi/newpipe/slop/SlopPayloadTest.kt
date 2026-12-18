@@ -10,7 +10,10 @@ import org.junit.Test
 import org.schabi.newpipe.extractor.stream.AiContentLabel
 
 class SlopPayloadTest {
-    private val json = Json { explicitNulls = false; encodeDefaults = true }
+    private val json = Json {
+        explicitNulls = false
+        encodeDefaults = true
+    }
 
     private val subject = FilterSubject(
         serviceId = 0, url = "https://www.youtube.com/watch?v=a", isChannel = false, title = "t",

@@ -73,8 +73,7 @@ object SlopHooks {
 
     /** Title with a "slop?" badge prefix if the item was badged, otherwise the title itself. */
     @JvmStatic
-    fun decorateTitle(context: Context, item: InfoItem, title: CharSequence?): CharSequence? =
-        if (title != null && isBadged(item)) badge(context, title, R.string.slop_badge) else title
+    fun decorateTitle(context: Context, item: InfoItem, title: CharSequence?): CharSequence? = if (title != null && isBadged(item)) badge(context, title, R.string.slop_badge) else title
 
     @JvmStatic
     fun badge(context: Context, title: CharSequence, badgeRes: Int): CharSequence {

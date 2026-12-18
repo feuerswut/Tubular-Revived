@@ -70,8 +70,7 @@ object ContentFilters {
     val filters: MutableList<ContentFilter> = mutableListOf(SlopFilter)
 
     @JvmStatic
-    fun anyEnabled(context: Context, surface: FilterSurface): Boolean =
-        filters.any { it.isEnabled(context, surface) }
+    fun anyEnabled(context: Context, surface: FilterSurface): Boolean = filters.any { it.isEnabled(context, surface) }
 
     /** Strongest action of all enabled filters wins; scores and rule ids are merged. */
     @JvmStatic

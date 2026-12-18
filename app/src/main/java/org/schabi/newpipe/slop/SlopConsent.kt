@@ -55,6 +55,5 @@ object SlopConsent {
 
     /** Consent given and a server configured. */
     @JvmStatic
-    fun uploadAllowed(context: Context): Boolean =
-        isGranted(context) && SlopSettings.serverUrl(context) != null
+    fun uploadAllowed(context: Context): Boolean = isGranted(context) && SlopSettings.serverUrl(context) != null
 }

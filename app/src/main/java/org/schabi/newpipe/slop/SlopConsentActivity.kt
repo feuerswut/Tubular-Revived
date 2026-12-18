@@ -73,7 +73,6 @@ class SlopConsentActivity : AppCompatActivity() {
         private const val EXTRA_VIEW_ONLY = "view_only"
 
         @JvmStatic
-        fun intent(context: Context, viewOnly: Boolean): Intent =
-            Intent(context, SlopConsentActivity::class.java).putExtra(EXTRA_VIEW_ONLY, viewOnly)
+        fun intent(context: Context, viewOnly: Boolean): Intent = Intent(context, SlopConsentActivity::class.java).putExtra(EXTRA_VIEW_ONLY, viewOnly)
     }
 }
