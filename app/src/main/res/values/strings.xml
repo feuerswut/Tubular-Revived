@@ -335,6 +335,9 @@
     </plurals>
     <string name="no_comments">No comments</string>
     <string name="comments_are_disabled">Comments are disabled</string>
+    <string name="comments_sort_label">Sort by: %1$s (tap to change)</string>
+    <string name="comments_sort_top">Top comments</string>
+    <string name="comments_sort_newest">Newest first</string>
     <string name="no_streams">No streams</string>
     <string name="no_live_streams">No live streams</string>
     <plurals name="new_streams">
