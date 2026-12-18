@@ -28,6 +28,8 @@ import org.schabi.newpipe.fragments.OnScrollBelowItemsListener;
 import org.schabi.newpipe.info_list.InfoListAdapter;
 import org.schabi.newpipe.info_list.ItemViewMode;
 import org.schabi.newpipe.info_list.dialog.InfoItemDialog;
+import org.schabi.newpipe.slop.FilterSurface;
+import org.schabi.newpipe.slop.SlopHooks;
 import org.schabi.newpipe.util.NavigationHelper;
 import org.schabi.newpipe.util.OnClickGesture;
 import org.schabi.newpipe.util.StateSaver;
@@ -40,7 +42,7 @@ import java.util.function.Supplier;
 
 public abstract class BaseListFragment<I, N> extends BaseStateFragment<I>
         implements ListViewContract<I, N>, StateSaver.WriteRead,
-        SharedPreferences.OnSharedPreferenceChangeListener {
+        SharedPreferences.OnSharedPreferenceChangeListener, SlopHooks.Source {
     private static final int LIST_MODE_UPDATE_FLAG = 0x32;
     protected org.schabi.newpipe.util.SavedState savedState;
 
@@ -66,6 +68,25 @@ public abstract class BaseListFragment<I, N> extends BaseStateFragment<I>
         if (infoListAdapter == null) {
             infoListAdapter = new InfoListAdapter(activity);
         }
+        infoListAdapter.setFilterSource(this);
+    }
+
+    /**
+     * @return where this list is shown, for content filters and the opt-in slop reporter
+     */
+    @NonNull
+    @Override
+    public FilterSurface getFilterSurface() {
+        return FilterSurface.UNKNOWN;
+    }
+
+    /**
+     * @return URL of what this list belongs to (e.g. the channel or the watched video)
+     */
+    @Nullable
+    @Override
+    public String getFilterContextUrl() {
+        return null;
     }
 
     @Override

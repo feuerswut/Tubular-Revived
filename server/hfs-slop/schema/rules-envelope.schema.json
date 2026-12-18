@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tubular-revived.invalid/slop/rules-envelope.schema.json",
+  "title": "Signed slop rule set (served at GET <prefix>/rules)",
+  "description": "Produced by tools/sign-rules.js. The app verifies `signature` (Ed25519) over the base64-decoded `payload` bytes with its pinned public key BEFORE parsing the payload as rules.schema.json.",
+  "type": "object",
+  "required": ["format", "payload", "signature"],
+  "properties": {
+    "format": { "const": "slop-rules-signed/1" },
+    "keyId": { "type": "string", "description": "First 16 hex chars of sha256(raw public key). Informational." },
+    "version": { "type": "integer", "description": "Copy of payload.version. Informational only; never trusted." },
+    "payload": { "type": "string", "contentEncoding": "base64", "description": "Exact bytes of the rule set JSON." },
+    "signature": { "type": "string", "contentEncoding": "base64", "description": "64-byte Ed25519 signature over the payload bytes." }
+  },
+  "additionalProperties": false
+}

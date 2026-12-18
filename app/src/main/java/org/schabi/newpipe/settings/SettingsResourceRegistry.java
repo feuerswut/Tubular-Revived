@@ -45,6 +45,8 @@ public final class SettingsResourceRegistry {
         add(SponsorBlockSettingsFragment.class, R.xml.sponsor_block_settings);
         add(SponsorBlockCategoriesSettingsFragment.class, R.xml.sponsor_block_category_settings);
         add(ReturnYouTubeDislikeSettingsFragment.class, R.xml.return_youtube_dislikes_settings);
+        add(org.schabi.newpipe.slop.SlopSettingsFragment.class, R.xml.slop_settings)
+                .setSearchable(false);
     }
 
     private SettingRegistryEntry add(

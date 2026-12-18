@@ -130,6 +130,10 @@
             android:name=".error.ErrorActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".slop.SlopConsentActivity"
+            android:exported="false" />
+
         <!-- giga get related -->
         <activity
             android:name=".download.DownloadActivity"

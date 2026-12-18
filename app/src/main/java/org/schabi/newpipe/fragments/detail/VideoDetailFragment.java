@@ -112,6 +112,7 @@ import org.schabi.newpipe.player.playqueue.PlayQueueItem;
 import org.schabi.newpipe.player.playqueue.SinglePlayQueue;
 import org.schabi.newpipe.player.ui.MainPlayerUi;
 import org.schabi.newpipe.player.ui.VideoPlayerUi;
+import org.schabi.newpipe.slop.SlopHooks;
 import org.schabi.newpipe.util.Constants;
 import org.schabi.newpipe.util.DeviceUtils;
 import org.schabi.newpipe.util.ExtractorHelper;
@@ -1610,7 +1611,8 @@ public final class VideoDetailFragment
         updateTabs(info);
 
         animate(binding.detailThumbnailPlayButton, true, 200);
-        binding.detailVideoTitleView.setText(title);
+        // records the platform AI label, reports the page (opt-in only) and badges the title
+        binding.detailVideoTitleView.setText(SlopHooks.onStreamInfo(activity, info));
 
         binding.detailSubChannelThumbnailView.setVisibility(View.GONE);
 

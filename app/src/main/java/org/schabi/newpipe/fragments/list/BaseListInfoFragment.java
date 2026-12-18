@@ -51,6 +51,18 @@ public abstract class BaseListInfoFragment<I extends InfoItem, L extends ListInf
         this.errorUserAction = errorUserAction;
     }
 
+    @NonNull
+    @Override
+    public org.schabi.newpipe.slop.FilterSurface getFilterSurface() {
+        return org.schabi.newpipe.slop.FilterSurface.LIST;
+    }
+
+    @Nullable
+    @Override
+    public String getFilterContextUrl() {
+        return url;
+    }
+
     @Override
     protected void initViews(final View rootView, final Bundle savedInstanceState) {
         super.initViews(rootView, savedInstanceState);

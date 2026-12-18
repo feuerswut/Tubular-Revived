@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Pinned Ed25519 public key (raw 32 bytes, base64) of the slop rule-set signing key.
+         Generate with server/hfs-slop/tools/keygen.js. Empty = remote rule sets are refused. -->
+    <string name="slop_rules_public_key" translatable="false"></string>
+
+    <color name="slop_badge_color">#FFE65100</color>
+
+    <string name="slop_settings_title">Slop filter</string>
+    <string name="slop_badge">[slop?]</string>
+    <string name="slop_badge_ai_label">[AI label]</string>
+
+    <string name="slop_category_filter">Filter</string>
+    <string name="slop_filter_enabled_title">Filter AI-made / automated content</string>
+    <string name="slop_filter_enabled_summary">Uses a local, versioned rule set (regex on titles and channel names, platform AI labels, channel age and upload frequency). Off by default.</string>
+    <string name="slop_filter_action_title">Action</string>
+    <string name="slop_filter_action_badge">Badge only</string>
+    <string name="slop_filter_action_hide">Hide strong matches, badge the rest</string>
+    <string name="slop_filter_strength_title">Strength</string>
+    <string name="slop_filter_strength_relaxed">Relaxed</string>
+    <string name="slop_filter_strength_balanced">Balanced</string>
+    <string name="slop_filter_strength_strong">Strong</string>
+    <string name="slop_use_ai_label_title">Use platform AI labels</string>
+    <string name="slop_use_ai_label_summary">Count the service\'s own \"altered or synthetic content\" label as a strong signal and show it on the video page</string>
+    <string name="slop_surface_feed_title">Apply to subscription feed</string>
+    <string name="slop_surface_search_title">Apply to search results</string>
+    <string name="slop_surface_related_title">Apply to related videos</string>
+    <string name="slop_surface_list_title">Apply to trending, channels and playlists</string>
+
+    <string name="slop_category_rules">Rule set</string>
+    <string name="slop_rules_info_title">Active rule set</string>
+    <string name="slop_rules_info_summary">Version %1$d (%2$s). Tap to check for a signed update.</string>
+    <string name="slop_rules_bundled">bundled</string>
+    <string name="slop_rules_remote">signed remote</string>
+    <string name="slop_rules_updated">Rule set updated to version %1$d</string>
+    <string name="slop_rules_up_to_date">Rule set is up to date (version %1$d)</string>
+    <string name="slop_rules_failed">Rule set update failed: %1$s</string>
+    <string name="slop_rules_auto_update_title">Update rules automatically</string>
+    <string name="slop_rules_auto_update_summary">Once a day, download the signed rule set from the server. Only a plain download; nothing about you is sent.</string>
+    <string name="slop_server_url_title">Server URL</string>
+    <string name="slop_server_url_summary">Base URL of the private slop server (https), e.g. https://example.org/slop/v1. Not set: no network access at all.</string>
+    <string name="slop_allow_http_title">Allow unencrypted http</string>
+    <string name="slop_allow_http_summary">Only for a server in your own network. Uploads would be readable in transit.</string>
+
+    <string name="slop_category_upload">Contribute data (optional)</string>
+    <string name="slop_privacy_title">Privacy statement</string>
+    <string name="slop_privacy_summary">What would be sent, why, retention, and how to delete it</string>
+    <string name="slop_upload_enabled_title">Contribute anonymous video metadata</string>
+    <string name="slop_upload_enabled_summary">Off. Nothing is sent before you agree to the privacy statement.</string>
+    <string name="slop_upload_enabled_summary_on">On. Switch off to revoke consent and stop all sending immediately.</string>
+    <string name="slop_upload_related_title">Share related-video lists</string>
+    <string name="slop_upload_search_title">Share search results (never the query)</string>
+    <string name="slop_upload_list_title">Share trending, channel and playlist lists</string>
+    <string name="slop_upload_page_title">Share metadata of opened videos</string>
+    <string name="slop_upload_key_title">Access key</string>
+    <string name="slop_upload_key_summary">Optional shared key required by the server owner</string>
+    <string name="slop_install_token_title">Reset install token</string>
+    <string name="slop_install_token_summary">Random token: %1$s</string>
+    <string name="slop_install_token_none">No token yet (created only when something is sent)</string>
+    <string name="slop_install_token_reset">New random token will be used from now on</string>
+    <string name="slop_delete_title">Delete my contributed data</string>
+    <string name="slop_delete_summary">Ask the server to delete everything stored for the current token</string>
+    <string name="slop_delete_done">Deletion requested</string>
+    <string name="slop_delete_failed">Deletion failed: %1$s</string>
+    <string name="slop_no_server">Set a server URL first</string>
+
+    <string name="slop_consent_title">Contribute data?</string>
+    <string name="slop_consent_agree">I agree</string>
+    <string name="slop_consent_decline">Decline</string>
+
+    <string-array name="slop_filter_action_entries">
+        <item>@string/slop_filter_action_badge</item>
+        <item>@string/slop_filter_action_hide</item>
+    </string-array>
+    <string-array name="slop_filter_action_values" translatable="false">
+        <item>badge</item>
+        <item>hide</item>
+    </string-array>
+    <string-array name="slop_filter_strength_entries">
+        <item>@string/slop_filter_strength_relaxed</item>
+        <item>@string/slop_filter_strength_balanced</item>
+        <item>@string/slop_filter_strength_strong</item>
+    </string-array>
+    <string-array name="slop_filter_strength_values" translatable="false">
+        <item>relaxed</item>
+        <item>balanced</item>
+        <item>strong</item>
+    </string-array>
+</resources>

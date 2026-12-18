@@ -206,6 +206,12 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
     // Fragment's LifeCycle
     //////////////////////////////////////////////////////////////////////////*/
 
+    @NonNull
+    @Override
+    public org.schabi.newpipe.slop.FilterSurface getFilterSurface() {
+        return org.schabi.newpipe.slop.FilterSurface.SEARCH;
+    }
+
     @Override
     public void onAttach(@NonNull final Context context) {
         super.onAttach(context);

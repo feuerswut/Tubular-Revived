@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Increase this number whenever the collected data changes; users are then asked again. -->
+<meta name="slop-privacy-version" content="1">
+<title>Tubular-Revived: slop data contribution, privacy statement</title>
+<style>
+  body { font-family: sans-serif; line-height: 1.45; max-width: 46em; margin: 0 auto; padding: 1em; }
+  @media (prefers-color-scheme: dark) { body { background: #121212; color: #e6e6e6; } code { color: #ffcc80; } }
+  h1 { font-size: 1.4em; } h2 { font-size: 1.15em; margin-top: 1.4em; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92em; }
+  td, th { border: 1px solid #8884; padding: 0.3em 0.45em; vertical-align: top; text-align: left; }
+  code { font-size: 0.95em; }
+</style>
+</head>
+<body>
+<h1>Slop data contribution: privacy statement</h1>
+<p>Statement version 1. Applies to Tubular-Revived's optional "Contribute anonymous video
+metadata" feature, which is part of the slop filter.</p>
+
+<h2>Summary</h2>
+<ul>
+  <li><strong>Off by default.</strong> Nothing is sent until you tap "I agree" on this screen.
+    A server address must also be set in the slop filter settings.</li>
+  <li>Only <strong>public metadata of videos the service showed you</strong> is sent, together with a
+    <strong>random install token</strong> that you can reset.</li>
+  <li>Nothing is sent about your account, cookies, subscriptions, search queries, watch history,
+    device or location.</li>
+  <li>You can stop at any time by switching the feature off, and ask for deletion of your data.</li>
+</ul>
+
+<h2>Why</h2>
+<p>The data is used to study which AI-made or automated ("slop") videos and channels are
+recommended where. It is used to write and tune the rule set that the slop filter uses. A person
+reviews new rule sets and signs them by hand before any app uses them. The data is not
+sold, not shared with third parties, not used for advertising and not used to profile you.</p>
+
+<h2>Who receives it</h2>
+<p>The operator of the server whose address is entered in the slop settings ("Server URL"). The app
+contains no default address, so the data only goes where you, or whoever set up your app, pointed it.</p>
+
+<h2>Exactly what is sent</h2>
+<p>Data is sent in batches: about one minute after the first waiting item, or sooner once about
+100 items are waiting. Every batch contains:</p>
+<table>
+  <tr><th>Field</th><th>Content</th></tr>
+  <tr><td><code>installToken</code></td><td>A random identifier (UUID) created by the app the first time something is
+    sent. It is not derived from your device, account or any other identifier. It links your
+    batches to each other until you reset it ("Reset install token"). After a reset, new batches
+    cannot be linked to the old ones by the token.</td></tr>
+  <tr><td><code>app</code></td><td>App name and version, e.g. "Tubular-Revived 0.29.4".</td></tr>
+  <tr><td><code>ruleSetVersion</code></td><td>Version number of the slop rule set in use.</td></tr>
+  <tr><td><code>sentAtHour</code></td><td>Send time, rounded down to the full hour (UTC).</td></tr>
+  <tr><td><code>events</code></td><td>The lists and pages described below.</td></tr>
+</table>
+
+<p><strong>List events</strong>, each one switchable in the settings:</p>
+<table>
+  <tr><th>Surface</th><th>When</th><th>Context sent</th></tr>
+  <tr><td>Related videos</td><td>You open a video and its related videos are shown</td>
+    <td>The URL of the video you opened</td></tr>
+  <tr><td>Search results</td><td>Search results are shown</td>
+    <td>None. <strong>Your search query is never sent.</strong></td></tr>
+  <tr><td>Trending, channels, playlists</td><td>Such a list is shown</td>
+    <td>The URL of that list, channel tab or playlist</td></tr>
+</table>
+<p>For each shown item a list event contains: its position in the list, the item's public
+metadata (see below), the score the slop rules gave it, and the ids of the matching rules.</p>
+
+<p><strong>Public metadata of an item</strong>: service number (e.g. YouTube), video or channel URL,
+whether it is a channel, title, channel name, channel URL, duration, view count, upload day,
+whether it is a short, whether the channel is verified, and the service's own AI label
+("altered or synthetic content": unknown / not labeled / labeled).</p>
+
+<p><strong>Page events</strong> (switch "Share metadata of opened videos"), sent when you open a
+video: the public metadata above, the first 2000 characters of the video description, the
+category, up to 30 tags, the text of the service's AI label if shown, the channel's subscriber
+count, and the slop score with matching rule ids.</p>
+
+<p><strong>Technical data</strong> that every internet connection carries: your IP address, and the HTTP
+client name <code>okhttp</code> with its version. If the server owner configured one, a shared
+access key is also sent. That key is the same for all users and does not identify you.</p>
+
+<h2>What is never sent</h2>
+<ul>
+  <li>Your subscription feed or the list of channels you subscribe to.</li>
+  <li>Search queries, comments, playlists or bookmarks you created, watch history, playback
+    positions, or what you played or downloaded.</li>
+  <li>Account names, cookies, login or session data (the uploader uses its own connection without
+    cookies), advertising IDs, device IDs, phone model, language or country settings.</li>
+  <li>Exact timestamps (only the hour of sending).</li>
+</ul>
+
+<h2>What can still be inferred</h2>
+<p>Be aware of this before you agree. Related-video lists and page events reveal which videos
+you opened. Search results can hint at what you searched for. Both are linked to your install
+token until you reset it. The server also sees your IP address while it receives data. If this
+is too much, switch off the surfaces you do not want to share, or do not enable the feature.</p>
+
+<h2>Storage and retention</h2>
+<ul>
+  <li>The server stores batches in a private database, without your IP address. Request logging
+    for these addresses is switched off on the server.</li>
+  <li>Records are deleted automatically <strong>90 days</strong> after they were received.</li>
+  <li>In the app, data waiting to be sent is kept in memory only, for about one minute at most.
+    If sending fails they are dropped, never retried later.</li>
+</ul>
+
+<h2>Opting out and deletion</h2>
+<ul>
+  <li><strong>Stop:</strong> Settings, Slop filter, switch off "Contribute anonymous video metadata". This
+    revokes your consent. Waiting data is discarded and any upload in progress is cancelled.
+    Nothing more is sent until you agree again.</li>
+  <li><strong>Delete:</strong> "Delete my contributed data" asks the server to delete everything stored for
+    your current install token. Do this <em>before</em> resetting the token, because data stored under
+    an old token can no longer be matched to you.</li>
+  <li><strong>Unlink:</strong> "Reset install token" starts a new, unrelated token.</li>
+</ul>
+
+<h2>Rule-set updates are separate</h2>
+<p>If you switch on "Update rules automatically", or tap "Active rule set", the app downloads the
+signed rule set from the server with a plain request. That request sends nothing except what any
+download carries (IP address and HTTP client name). It does not need this consent and it does not
+send your install token.</p>
+
+<h2>Changes</h2>
+<p>If the collected data changes, this statement gets a new version number, and the app asks for
+your consent again before sending anything.</p>
+</body>
+</html>

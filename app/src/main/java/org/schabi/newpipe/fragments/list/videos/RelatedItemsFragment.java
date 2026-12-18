@@ -52,6 +52,12 @@ public class RelatedItemsFragment extends BaseListInfoFragment<InfoItem, Related
         super(UserAction.REQUESTED_STREAM);
     }
 
+    @NonNull
+    @Override
+    public org.schabi.newpipe.slop.FilterSurface getFilterSurface() {
+        return org.schabi.newpipe.slop.FilterSurface.RELATED;
+    }
+
     /*//////////////////////////////////////////////////////////////////////////
     // LifeCycle
     //////////////////////////////////////////////////////////////////////////*/

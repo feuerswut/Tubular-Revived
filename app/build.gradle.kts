@@ -143,6 +143,32 @@ room3 {
     schemaDirectory("$projectDir/schemas")
 }
 
+// The slop privacy statement is shown in-app verbatim from docs/privacy.html (single source).
+abstract class CopySlopPrivacy : DefaultTask() {
+    @get:InputFile
+    abstract val source: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun copy() {
+        val dir = outputDir.get().asFile.resolve("slop")
+        dir.mkdirs()
+        source.get().asFile.copyTo(dir.resolve("privacy.html"), overwrite = true)
+    }
+}
+
+val copySlopPrivacy = tasks.register<CopySlopPrivacy>("copySlopPrivacy") {
+    source.set(rootProject.layout.projectDirectory.file("docs/privacy.html"))
+}
+
+androidComponents {
+    onVariants { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(copySlopPrivacy, CopySlopPrivacy::outputDir)
+    }
+}
+
 // Custom dependency configuration for ktlint
 val ktlint by configurations.creating
 

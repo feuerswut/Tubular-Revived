@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Keys must match org.schabi.newpipe.slop.SlopSettings -->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:title="@string/slop_settings_title">
+
+    <PreferenceCategory
+        android:title="@string/slop_category_filter"
+        app:iconSpaceReserved="false">
+
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="slop_filter_enabled"
+            android:summary="@string/slop_filter_enabled_summary"
+            android:title="@string/slop_filter_enabled_title"
+            app:iconSpaceReserved="false" />
+
+        <ListPreference
+            android:defaultValue="badge"
+            android:dependency="slop_filter_enabled"
+            android:entries="@array/slop_filter_action_entries"
+            android:entryValues="@array/slop_filter_action_values"
+            android:key="slop_filter_action"
+            android:title="@string/slop_filter_action_title"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+
+        <ListPreference
+            android:defaultValue="balanced"
+            android:dependency="slop_filter_enabled"
+            android:entries="@array/slop_filter_strength_entries"
+            android:entryValues="@array/slop_filter_strength_values"
+            android:key="slop_filter_strength"
+            android:title="@string/slop_filter_strength_title"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:dependency="slop_filter_enabled"
+            android:key="slop_use_ai_label"
+            android:summary="@string/slop_use_ai_label_summary"
+            android:title="@string/slop_use_ai_label_title"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:dependency="slop_filter_enabled"
+            android:key="slop_surface_feed"
+            android:title="@string/slop_surface_feed_title"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:dependency="slop_filter_enabled"
+            android:key="slop_surface_search"
+            android:title="@string/slop_surface_search_title"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:dependency="slop_filter_enabled"
+            android:key="slop_surface_related"
+            android:title="@string/slop_surface_related_title"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:dependency="slop_filter_enabled"
+            android:key="slop_surface_list"
+            android:title="@string/slop_surface_list_title"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="@string/slop_category_rules"
+        app:iconSpaceReserved="false">
+
+        <Preference
+            android:key="slop_rules_info"
+            android:title="@string/slop_rules_info_title"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="slop_rules_auto_update"
+            android:summary="@string/slop_rules_auto_update_summary"
+            android:title="@string/slop_rules_auto_update_title"
+            app:iconSpaceReserved="false" />
+
+        <EditTextPreference
+            android:key="slop_server_url"
+            android:summary="@string/slop_server_url_summary"
+            android:title="@string/slop_server_url_title"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="slop_allow_http"
+            android:summary="@string/slop_allow_http_summary"
+            android:title="@string/slop_allow_http_title"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="@string/slop_category_upload"
+        app:iconSpaceReserved="false">
+
+        <Preference
+            android:key="slop_privacy_statement"
+            android:summary="@string/slop_privacy_summary"
+            android:title="@string/slop_privacy_title"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="slop_upload_enabled"
+            android:summary="@string/slop_upload_enabled_summary"
+            android:title="@string/slop_upload_enabled_title"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:dependency="slop_upload_enabled"
+            android:key="slop_upload_related"
+            android:title="@string/slop_upload_related_title"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:dependency="slop_upload_enabled"
+            android:key="slop_upload_search"
+            android:title="@string/slop_upload_search_title"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:dependency="slop_upload_enabled"
+            android:key="slop_upload_list"
+            android:title="@string/slop_upload_list_title"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:dependency="slop_upload_enabled"
+            android:key="slop_upload_page"
+            android:title="@string/slop_upload_page_title"
+            app:iconSpaceReserved="false" />
+
+        <EditTextPreference
+            android:key="slop_upload_key"
+            android:summary="@string/slop_upload_key_summary"
+            android:title="@string/slop_upload_key_title"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:key="slop_reset_token"
+            android:title="@string/slop_install_token_title"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:key="slop_delete_data"
+            android:summary="@string/slop_delete_summary"
+            android:title="@string/slop_delete_title"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+</PreferenceScreen>

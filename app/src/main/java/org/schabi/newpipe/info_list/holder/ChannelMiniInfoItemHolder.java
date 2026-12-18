@@ -13,6 +13,7 @@ import org.schabi.newpipe.extractor.channel.ChannelInfoItem;
 import org.schabi.newpipe.extractor.utils.Utils;
 import org.schabi.newpipe.info_list.InfoItemBuilder;
 import org.schabi.newpipe.local.history.HistoryRecordManager;
+import org.schabi.newpipe.slop.SlopHooks;
 import org.schabi.newpipe.util.Localization;
 import org.schabi.newpipe.util.image.CoilHelper;
 
@@ -45,7 +46,8 @@ public class ChannelMiniInfoItemHolder extends InfoItemHolder {
         }
         final ChannelInfoItem item = (ChannelInfoItem) infoItem;
 
-        itemTitleView.setText(item.getName());
+        itemTitleView.setText(SlopHooks.decorateTitle(itemBuilder.getContext(), item,
+                item.getName()));
         itemTitleView.setSelected(true);
 
         final String detailLine = getDetailLine(item);

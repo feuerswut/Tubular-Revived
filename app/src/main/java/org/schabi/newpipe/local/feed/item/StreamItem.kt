@@ -19,13 +19,16 @@ import org.schabi.newpipe.extractor.stream.StreamType.LIVE_STREAM
 import org.schabi.newpipe.extractor.stream.StreamType.POST_LIVE_AUDIO_STREAM
 import org.schabi.newpipe.extractor.stream.StreamType.POST_LIVE_STREAM
 import org.schabi.newpipe.extractor.stream.StreamType.VIDEO_STREAM
+import org.schabi.newpipe.slop.SlopHooks
 import org.schabi.newpipe.util.Localization
 import org.schabi.newpipe.util.StreamTypeUtil
 import org.schabi.newpipe.util.image.CoilHelper
 
 data class StreamItem(
     val streamWithState: StreamWithState,
-    var itemVersion: ItemVersion = ItemVersion.NORMAL
+    var itemVersion: ItemVersion = ItemVersion.NORMAL,
+    /** Set by the content filters (org.schabi.newpipe.slop) to show a "slop?" badge. */
+    val slopBadge: Boolean = false
 ) : BindableItem<ListStreamItemBinding>() {
     companion object {
         const val UPDATE_RELATIVE_TIME = 1
@@ -66,7 +69,11 @@ data class StreamItem(
     }
 
     override fun bind(viewBinding: ListStreamItemBinding, position: Int) {
-        viewBinding.itemVideoTitleView.text = stream.title
+        viewBinding.itemVideoTitleView.text = if (slopBadge) {
+            SlopHooks.badge(viewBinding.root.context, stream.title, R.string.slop_badge)
+        } else {
+            stream.title
+        }
         viewBinding.itemUploaderView.text = stream.uploader
 
         if (stream.duration > 0) {

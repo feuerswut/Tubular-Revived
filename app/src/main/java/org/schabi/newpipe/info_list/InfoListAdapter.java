@@ -32,6 +32,7 @@ import org.schabi.newpipe.info_list.holder.StreamGridInfoItemHolder;
 import org.schabi.newpipe.info_list.holder.StreamInfoItemHolder;
 import org.schabi.newpipe.info_list.holder.StreamMiniInfoItemHolder;
 import org.schabi.newpipe.local.history.HistoryRecordManager;
+import org.schabi.newpipe.slop.SlopHooks;
 import org.schabi.newpipe.util.FallbackViewHolder;
 import org.schabi.newpipe.util.OnClickGesture;
 
@@ -92,6 +93,9 @@ public class InfoListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
 
     private Supplier<View> headerSupplier = null;
 
+    @Nullable
+    private SlopHooks.Source filterSource = null;
+
     public InfoListAdapter(final Context context) {
         layoutInflater = LayoutInflater.from(context);
         recordManager = new HistoryRecordManager(context);
@@ -123,8 +127,22 @@ public class InfoListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
         this.itemMode = itemViewMode;
     }
 
-    public void addInfoItemList(@Nullable final List<? extends InfoItem> data) {
-        if (data == null) {
+    /**
+     * Where this list is shown, for content filters and the opt-in slop reporter.
+     *
+     * @param source surface and context URL supplier, usually the owning fragment
+     */
+    public void setFilterSource(@Nullable final SlopHooks.Source source) {
+        this.filterSource = source;
+    }
+
+    public void addInfoItemList(@Nullable final List<? extends InfoItem> unfiltered) {
+        if (unfiltered == null) {
+            return;
+        }
+        final List<? extends InfoItem> data = SlopHooks.process(layoutInflater.getContext(),
+                filterSource, infoItemList.size(), unfiltered);
+        if (data.isEmpty()) {
             return;
         }
         if (DEBUG) {
