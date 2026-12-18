@@ -48,6 +48,7 @@ Package `org.schabi.newpipe.slop`:
 | `SlopPayload.kt` | **The only data classes that are ever serialized for upload.** The privacy statement lists exactly these fields. |
 | `SlopReporter.kt` | Opt-in upload queue: in memory, batched, with its own cookie-less OkHttp client. |
 | `SlopLabelCache.kt` | Remembers platform AI labels seen on watch pages, so the same video is badged in lists. |
+| `SlopHooks.kt`, `SlopFeed.kt` | One-line entry points for the existing UI code: list filtering and reporting, title badges, watch page, subscription feed. |
 | `SlopSettingsFragment.kt`, `SlopConsentActivity.kt` | Settings screen and consent screen. |
 
 Hook points (minimal edits to existing code):
@@ -73,7 +74,7 @@ Hook points (minimal edits to existing code):
 
 | Field | Type | Source | Availability |
 |---|---|---|---|
-| `title`, `channelName`, `description` | string | list item / watch page | description only for search snippets and watch pages |
+| `title`, `channelName`, `description`, `text` (title + description) | string | list item / watch page | description only for search snippets and watch pages |
 | `channelUrl`, `url` | string | item | always |
 | `durationSeconds`, `viewCount` | number | item | usually |
 | `uploadAgeDays` | number | item upload date | when known |
@@ -210,7 +211,8 @@ compile are skipped individually.
 ## 7. Open questions for the owner
 
 1. Server URL and hosting: is HTTPS available in front of HFS? The app requires an
-   `https://` URL unless the debug "allow http" option is set.
+   `https://` URL unless the user switches on "Allow unencrypted http" (meant for a LAN-only
+   server). Should a default server URL be built in? Currently there is none.
 2. Generate the production signing key and put the public key into
    `app/src/main/res/values/slop.xml` (`slop_rules_public_key`). Until then remote rules
    are refused.
