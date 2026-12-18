@@ -56,7 +56,7 @@ class ScheduledBackupWorker(
 
             // getInstance() only builds the database; checkpoint() flushes the WAL into the file
             NewPipeDatabase.getInstance(ctx)
-            NewPipeDatabase.checkpoint()
+            NewPipeDatabase.checkpoint(ctx)
             ImportExportManager(BackupFileLocator(ctx)).exportDatabase(prefs, file)
             Result.success()
         } catch (e: Exception) {
