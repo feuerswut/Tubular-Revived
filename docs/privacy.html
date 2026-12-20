@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Increase this number whenever the collected data changes; users are then asked again. -->
-<meta name="slop-privacy-version" content="2">
+<meta name="slop-privacy-version" content="3">
 <title>Tubular-Revived: slop filter, privacy statement</title>
 <style>
   body { font-family: sans-serif; line-height: 1.45; max-width: 46em; margin: 0 auto; padding: 1em; }
@@ -17,139 +17,81 @@
 </head>
 <body>
 <!-- OWNER: before release, add the name and a contact address of the operator of the slop server
-     (the party responsible for the data) under "Who receives it", and have the legal wording
+     (the party responsible for the data) under "Recipient", and have the legal wording
      (legal basis, rights) checked. See docs/slop-design.md, "Open questions". -->
 <h1>Slop filter: privacy statement</h1>
-<p>Statement version 2. Applies to Tubular-Revived's slop filter, which hides or marks AI-made
-and automated ("slop") videos, and to the anonymous data contribution that is part of it.</p>
+<p>Statement version 3. Applies to Tubular-Revived's slop filter, which hides or marks AI-made
+and automated videos, and to the data contribution that is part of it.</p>
 
-<h2>Summary</h2>
-<ul>
-  <li><strong>The slop filter is off by default.</strong> The rest of the app works the same with
-    or without it.</li>
-  <li><strong>Using the slop filter requires the anonymous data contribution.</strong> There is no
-    "filter only" mode. The first time you switch the filter on, this statement is shown, and the
-    filter is only switched on if you accept it. If you do not accept, the filter stays off and
-    nothing is sent.</li>
-  <li>What is sent: <strong>public metadata of videos the service showed you</strong> in search
-    results, related videos and other lists, together with the filter's verdict on them, the app
-    version and the rule-set version.</li>
-  <li><strong>Nothing identifies you or your device:</strong> no account, cookie, token, device ID,
-    search query, timestamp, watch history or list address is sent.</li>
-  <li><strong>Switching the filter off stops all sending</strong> immediately.</li>
-  <li>Because nothing identifies a contributor, <strong>individual contributions cannot be
-    found or deleted</strong> later. Everything is deleted automatically after 90 days.</li>
-</ul>
+<h2>Purpose</h2>
+<p>The data is used to study which AI-made and automated videos and channels are recommended where,
+and to write and tune the rule set of the slop filter.</p>
 
-<h2>Why</h2>
-<p>The data is used to study which AI-made or automated videos and channels are recommended where,
-and to write and tune the rule set that the slop filter uses. A person reviews new rule sets and
-signs them by hand before any app uses them. The data is not sold, not shared with third parties,
-not used for advertising and not used to profile anyone.</p>
-
-<h2>Who receives it</h2>
-<p>The operator of the Tubular-Revived slop server. Its address is built into the app
-(path <code>/~/plugins/tubular-antislop/</code>) and cannot be changed in the settings. If a build of
-the app has no server address, the slop filter still works but nothing is sent and no rule updates
-are downloaded.</p>
+<h2>Recipient</h2>
+<p>The operator of the Tubular-Revived slop server (path <code>/~/plugins/tubular-antislop/</code>).</p>
 
 <h2>When data is sent</h2>
 <ul>
-  <li>Only while the slop filter is switched on, and only for the kinds of lists the filter is
-    switched on for (search results, related videos, trending/channels/playlists).</li>
-  <li>Never for the subscription feed (it would reveal your subscriptions) and never for the page of
-    a video you open.</li>
-  <li>Each video is collected at most once per day while the app runs (once more if a new rule set
-    classifies it). The list of already collected videos is kept in memory only and is not stored
-    on the device.</li>
-  <li>Collected videos wait in memory until <strong>at least 50 different videos</strong> are
-    waiting. They are then mixed into random order and sent after a random delay of between 30
-    seconds and 10 minutes, at most 500 per batch.</li>
-  <li>Waiting data is kept in memory only. It is discarded when the app is closed, when the filter is
-    switched off, or when sending fails. It is never retried later.</li>
+  <li>While the slop filter is switched on, for the lists it is switched on for: search results,
+    related videos, and trending, channel and playlist lists.</li>
+  <li>Each video is collected at most once per day (and once more when a new rule set classifies it).</li>
+  <li>Collected videos are sent in batches of 50 to 500, in random order, after a random delay of
+    30 seconds to 10 minutes.</li>
 </ul>
 
-<h2>Exactly what is sent</h2>
-<p>Every batch contains:</p>
+<h2>Data collected</h2>
+<p>Each batch:</p>
 <table>
   <tr><th>Field</th><th>Content</th></tr>
-  <tr><td><code>schemaVersion</code></td><td>Format version of the batch (2).</td></tr>
+  <tr><td><code>schemaVersion</code></td><td>Format version of the batch.</td></tr>
   <tr><td><code>app</code></td><td>App name and version, e.g. "Tubular-Revived 0.29.4".</td></tr>
-  <tr><td><code>ruleSet</code></td><td>Debug information about the filter rules: the version of the
-    rule set in use, whether it is the built-in or a downloaded one, the rule-set version numbers
-    this app has used so far (at most 10), and short fixed error codes of rule-set downloads or loads
-    that failed since the last batch (for example <code>bad_signature</code>, <code>http_404</code>,
-    <code>network</code>; at most 10).</td></tr>
-  <tr><td><code>items</code></td><td>50 to 500 videos (or channels), as described below.</td></tr>
+  <tr><td><code>ruleSet</code></td><td>Version and origin (built-in or downloaded) of the rule set in
+    use, the rule-set versions this app has used (up to 10), and error codes of failed rule-set
+    downloads or loads since the last batch (for example <code>bad_signature</code>,
+    <code>http_404</code>, <code>network</code>; up to 10).</td></tr>
+  <tr><td><code>items</code></td><td>50 to 500 videos or channels, as listed below.</td></tr>
 </table>
 
-<p>For each <strong>item</strong>:</p>
+<p>Each item:</p>
 <table>
   <tr><th>Field</th><th>Content</th></tr>
-  <tr><td><code>surface</code></td><td>Only the kind of list: <code>search</code>, <code>related</code>
-    or <code>list</code> (trending, channel, playlist). Not which list, page, video or query.</td></tr>
-  <tr><td><code>video</code></td><td>Public metadata as the service showed it: service number (e.g.
-    YouTube), video or channel URL, whether it is a channel, title, channel name, channel URL,
-    duration, view count, upload day, whether it is a short, whether the channel is verified, and the
-    service's own AI label: either "altered or synthetic content" or "unknown".</td></tr>
-  <tr><td><code>slopScore</code>, <code>matchedRules</code></td><td>The score the slop rules gave the item and
+  <tr><td><code>surface</code></td><td>Kind of list: <code>search</code>, <code>related</code> or
+    <code>list</code>.</td></tr>
+  <tr><td><code>video</code></td><td>Public metadata as shown by the service: service number, video
+    or channel URL, whether it is a channel, title, channel name, channel URL, duration, view count,
+    upload day, whether it is a short, whether the channel is verified, and the service's AI label
+    ("altered or synthetic content" or "unknown").</td></tr>
+  <tr><td><code>slopScore</code>, <code>matchedRules</code></td><td>Score given by the slop rules and
     the ids of the matching rules.</td></tr>
   <tr><td><code>ruleSetVersion</code></td><td>Version of the rule set that produced the score.</td></tr>
 </table>
 
-<p><strong>Technical data</strong> that every internet connection carries: your IP address, and the HTTP
-client name <code>okhttp</code> with its version. If the server owner configured one, a shared
-access key is also sent. That key is built into the app, is the same for everybody and does not
-identify you.</p>
-
-<h2>What is never sent</h2>
+<p>Each request:</p>
 <ul>
-  <li>Any identifier: no install or user token, account name, cookie, login or session data
-    (the uploader uses its own connection without cookies), advertising ID, device ID or phone
-    model.</li>
-  <li>Search queries, the address of a list, channel, playlist or video page you opened, or the
-    position of an item in a list.</li>
-  <li>Your subscription feed or the list of channels you subscribe to.</li>
-  <li>Watch history, which videos you opened, played or downloaded, playback positions, comments,
-    playlists or bookmarks you created.</li>
-  <li>Language or country settings.</li>
-  <li>Timestamps. The batch contains no time at all; the server records only the day it received it.</li>
+  <li>IP address</li>
+  <li>HTTP client name and version (<code>okhttp</code>)</li>
+  <li>Time of the request</li>
+  <li>A shared access key built into the app, identical for all users</li>
 </ul>
-
-<h2>What can still be inferred</h2>
-<p>Be aware of this before you accept. A batch is a set of videos that were shown on one device
-within a limited time. Search results can hint at what was searched for, related videos at what
-kind of video was watched, and channel lists at which channels were looked at. Because the service
-label "altered or synthetic content" is only known after a video was opened, an item with that
-label may have been opened on the sending device. Batches carry no identifier and cannot be linked
-to each other or to you by their content alone. The server sees your IP address while it receives
-a batch; it does not store it.</p>
 
 <h2>Storage and retention</h2>
 <ul>
-  <li>The server stores each batch together with the day it was received, without your IP address
-    and without request headers. Request logging for these addresses is switched off on the
-    server.</li>
-  <li>Records are deleted automatically <strong>90 days</strong> after they were received.</li>
+  <li>Batches are stored with the day they were received and deleted automatically after
+    <strong>90 days</strong>.</li>
+  <li>The server logs all requests, including IP address and time, for security reasons. These logs
+    are stored temporarily.</li>
 </ul>
 
-<h2>Stopping and deletion</h2>
-<ul>
-  <li><strong>Stop:</strong> Settings, Slop filter, switch off "Filter AI-made / automated content".
-    Waiting data is discarded and any upload in progress is cancelled. Nothing more is sent. You can
-    switch the filter on again later; this statement is not shown again unless it changed.</li>
-  <li><strong>Deletion:</strong> because nothing in a batch identifies a device or a person, the
-    operator cannot tell which records came from you. Individual contributions therefore cannot be
-    looked up, handed out or deleted on request. They are deleted after 90 days like all others.</li>
-</ul>
+<h2>Stopping</h2>
+<p>Settings, Slop filter, switch off "Filter AI-made / automated content". Sending stops
+immediately, and data waiting to be sent is discarded.</p>
 
 <h2>Rule-set updates</h2>
-<p>If you switch on "Update rules automatically", or tap "Active rule set", the app downloads the
-signed rule set from the same server with a plain request. That request sends nothing except what
-any download carries (IP address and HTTP client name).</p>
+<p>With "Update rules automatically" on, or when tapping "Active rule set", the app downloads the
+signed rule set from the same server. These requests are logged like all others.</p>
 
 <h2>Changes</h2>
-<p>If the collected data changes, this statement gets a new version number. The slop filter then
-stays off, and nothing is sent, until you accept the new version.</p>
+<p>When the collected data changes, this statement gets a new version number, and the slop filter
+asks for acceptance again.</p>
 </body>
 </html>

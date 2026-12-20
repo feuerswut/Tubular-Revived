@@ -195,8 +195,8 @@ Server:
 - `lib/ingest-check.js` validates strictly (unknown fields rejected), rejects duplicates and
   batches below `minItems` (default 50).
 - Storage: append-only JSONL per UTC day, `{ receivedDay, batch }`. No IP, no headers, no time
-  finer than the day. Records older than `retentionDays` (default 90) are deleted. HFS request
-  logging for these routes is disabled (`ctx.state.dontLog`).
+  finer than the day. Records older than `retentionDays` (default 90) are deleted. The server logs all
+  requests (IP, time) for security; the privacy statement says these logs are kept temporarily.
 - No delete route and no per-client state (no rate limit per token): nothing identifies a
   contributor, so there is nothing to delete by or limit by.
 - Tests: `node --test the private repo feuerswut/hfs-tubular-antislop/test/`. It also validates `app/build/slop-sample-batch.json`,
@@ -207,7 +207,7 @@ Server:
 - Filter and contribution are inseparable: there is no separate contribution switch and no
   "filter only, nothing sent" mode. The filter is off by default.
 - Switching the filter on the first time opens `SlopConsentActivity`: a short plain sentence
-  ("using the slop filter requires the anonymous data contribution ...") plus the statement
+  ("The slop filter includes the data contribution described below.") plus the statement
   (`docs/privacy.html`, copied verbatim into the APK assets at build time) in a WebView with
   JavaScript disabled, and "Accept and enable" / "Not now". Only "Accept and enable" stores
   the accepted statement version (`slop_notice_accepted_version`) and switches the filter on.

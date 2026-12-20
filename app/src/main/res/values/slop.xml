@@ -21,7 +21,7 @@
 
     <string name="slop_category_filter">Filter</string>
     <string name="slop_filter_enabled_title">Filter AI-made / automated content</string>
-    <string name="slop_filter_enabled_summary">Uses a local, versioned rule set (regex on titles and channel names, platform AI labels, channel age and upload frequency). Using it includes the anonymous data contribution described in the privacy statement; switching it off stops all sending. Off by default.</string>
+    <string name="slop_filter_enabled_summary">Uses a local, versioned rule set (regex on titles and channel names, platform AI labels, channel age and upload frequency). It includes the data contribution described in the privacy statement.</string>
     <string name="slop_filter_action_title">Action</string>
     <string name="slop_filter_action_badge">Badge only</string>
     <string name="slop_filter_action_hide">Hide strong matches, badge the rest</string>
@@ -52,7 +52,7 @@
     <string name="slop_privacy_summary">What the slop filter sends, why, and how long it is kept</string>
 
     <string name="slop_consent_title">Slop filter: privacy notice</string>
-    <string name="slop_notice_intro">Using the slop filter requires the anonymous data contribution described below. It cannot be used without it. If you do not accept, the filter stays off and the rest of the app works normally. Nothing is sent before you accept, and switching the filter off stops all sending.</string>
+    <string name="slop_notice_intro">The slop filter includes the data contribution described below. Accept to enable it.</string>
     <string name="slop_consent_agree">Accept and enable</string>
     <string name="slop_consent_decline">Not now</string>
 
