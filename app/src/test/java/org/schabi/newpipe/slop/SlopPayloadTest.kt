@@ -2,6 +2,7 @@ package org.schabi.newpipe.slop
 
 import java.io.File
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
@@ -15,45 +16,50 @@ class SlopPayloadTest {
         encodeDefaults = true
     }
 
-    private val subject = FilterSubject(
-        serviceId = 0, url = "https://www.youtube.com/watch?v=a", isChannel = false, title = "t",
-        channelName = "c", channelUrl = "https://www.youtube.com/channel/UCx", description = "not sent in lists",
+    private fun subject(url: String, label: AiContentLabel = AiContentLabel.NOT_LABELED) = FilterSubject(
+        serviceId = 0, url = url, isChannel = false, title = "t",
+        channelName = "c", channelUrl = "https://www.youtube.com/channel/UCx", description = "not sent",
         durationSeconds = 61, viewCount = null, uploadAgeDays = 3, uploadDate = "2026-12-15", isShort = true,
-        channelVerified = null, aiLabel = AiContentLabel.NOT_LABELED, category = null, uploadsPerWeek = 4.0,
+        channelVerified = null, aiLabel = label, category = null, uploadsPerWeek = 4.0,
         surface = FilterSurface.RELATED
     )
 
+    private fun batch(n: Int) = IngestBatch(
+        app = AppInfo("Tubular-Revived", "0.29.4"),
+        ruleSet = RuleSetInfo(active = 2, source = "bundled", applied = listOf(1, 2), errors = listOf("http_404")),
+        items = (0 until n).map {
+            IngestItem("related", IngestVideo.of(subject("https://www.youtube.com/watch?v=v$it")), 1.0, listOf("r"), 2)
+        }
+    )
+
     @Test
-    fun `list batch contains only declared fields`() {
-        val batch = IngestBatch(
-            installToken = "0f8c9a52-3b1e-4c2d-9a7b-1234567890ab",
-            app = AppInfo("Tubular-Revived", "0.29.4"),
-            ruleSetVersion = 1,
-            sentAtHour = "2026-12-18T15:00:00Z",
-            events = listOf(
-                IngestEvent(
-                    type = "list",
-                    surface = "related",
-                    contextUrl = "https://www.youtube.com/watch?v=src",
-                    items = listOf(IngestListItem(0, IngestVideo.of(subject), 1.0, listOf("r")))
-                )
-            )
-        )
-        val text = json.encodeToString(IngestBatch.serializer(), batch)
-        // written for the server-side validator check (node lib/ingest-check.js)
+    fun `batch contains only declared fields and no identifiers`() {
+        val text = json.encodeToString(IngestBatch.serializer(), batch(SlopBatcher.MIN_BATCH))
+        // written for the server-side validator test (server/hfs-slop/test)
         File("build/slop-sample-batch.json").apply { parentFile?.mkdirs() }.writeText(text)
 
-        val video = json.parseToJsonElement(text).jsonObject["events"]!!
-            .let { (it as kotlinx.serialization.json.JsonArray)[0].jsonObject["items"]!! }
-            .let { (it as kotlinx.serialization.json.JsonArray)[0].jsonObject["video"] as JsonObject }
+        val root = json.parseToJsonElement(text).jsonObject
+        assertEquals(setOf("schemaVersion", "app", "ruleSet", "items"), root.keys)
+        assertEquals(setOf("active", "source", "applied", "errors"), (root["ruleSet"] as JsonObject).keys)
+        val item = (root["items"] as JsonArray)[0].jsonObject
+        assertEquals(setOf("surface", "video", "slopScore", "matchedRules", "ruleSetVersion"), item.keys)
         assertEquals(
             setOf(
                 "serviceId", "url", "isChannel", "title", "channelName", "channelUrl", "durationSeconds",
                 "uploadDate", "isShort", "aiLabel"
             ),
-            video.keys
+            (item["video"] as JsonObject).keys
         )
-        assertFalse(text.contains("not sent in lists"))
-        assertFalse(text.contains("uploadsPerWeek"))
+        for (forbidden in listOf("installToken", "token", "sentAt", "contextUrl", "position", "description", "uploadsPerWeek")) {
+            assertFalse(forbidden, text.contains(forbidden))
+        }
+        assertFalse(text.contains("not sent"))
+    }
+
+    @Test
+    fun `NOT_LABELED is sent as UNKNOWN, ALTERED_OR_SYNTHETIC as is`() {
+        assertEquals("UNKNOWN", IngestVideo.of(subject("u", AiContentLabel.NOT_LABELED)).aiLabel)
+        assertEquals("UNKNOWN", IngestVideo.of(subject("u", AiContentLabel.UNKNOWN)).aiLabel)
+        assertEquals("ALTERED_OR_SYNTHETIC", IngestVideo.of(subject("u", AiContentLabel.ALTERED_OR_SYNTHETIC)).aiLabel)
     }
 }

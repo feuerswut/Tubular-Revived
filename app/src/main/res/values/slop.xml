@@ -4,6 +4,15 @@
          Generate with server/hfs-slop/tools/keygen.js. Empty = remote rule sets are refused. -->
     <string name="slop_rules_public_key" translatable="false"></string>
 
+    <!-- Base URL of the slop API (HFS plugin tubular-antislop, canonical path
+         /~/plugins/tubular-antislop/). Read only by org.schabi.newpipe.slop.SlopApi; the app
+         appends v1/rules and v1/ingest. Not user-configurable. While the host ends with
+         ".invalid" (placeholder) or the URL is not https, the app makes no slop network access. -->
+    <string name="slop_api_base_url" translatable="false">https://slop.invalid/~/plugins/tubular-antislop/</string>
+    <!-- Optional shared key sent as X-Slop-Key (plugin config accessKey). Ships in the APK, so it
+         is not a secret; it only keeps casual scripts out. Empty = no header. -->
+    <string name="slop_api_access_key" translatable="false"></string>
+
     <color name="slop_badge_color">#FFE65100</color>
 
     <string name="slop_settings_title">Slop filter</string>
@@ -12,7 +21,7 @@
 
     <string name="slop_category_filter">Filter</string>
     <string name="slop_filter_enabled_title">Filter AI-made / automated content</string>
-    <string name="slop_filter_enabled_summary">Uses a local, versioned rule set (regex on titles and channel names, platform AI labels, channel age and upload frequency). Off by default.</string>
+    <string name="slop_filter_enabled_summary">Uses a local, versioned rule set (regex on titles and channel names, platform AI labels, channel age and upload frequency). Using it includes the anonymous data contribution described in the privacy statement; switching it off stops all sending. Off by default.</string>
     <string name="slop_filter_action_title">Action</string>
     <string name="slop_filter_action_badge">Badge only</string>
     <string name="slop_filter_action_hide">Hide strong matches, badge the rest</string>
@@ -37,36 +46,15 @@
     <string name="slop_rules_failed">Rule set update failed: %1$s</string>
     <string name="slop_rules_auto_update_title">Update rules automatically</string>
     <string name="slop_rules_auto_update_summary">Once a day, download the signed rule set from the server. Only a plain download; nothing about you is sent.</string>
-    <string name="slop_server_url_title">Server URL</string>
-    <string name="slop_server_url_summary">Base URL of the private slop server (https), e.g. https://example.org/slop/v1. Not set: no network access at all.</string>
-    <string name="slop_allow_http_title">Allow unencrypted http</string>
-    <string name="slop_allow_http_summary">Only for a server in your own network. Uploads would be readable in transit.</string>
+    <string name="slop_no_server">This build has no slop server configured</string>
 
-    <string name="slop_category_upload">Contribute data (optional)</string>
     <string name="slop_privacy_title">Privacy statement</string>
-    <string name="slop_privacy_summary">What would be sent, why, retention, and how to delete it</string>
-    <string name="slop_upload_enabled_title">Contribute anonymous video metadata</string>
-    <string name="slop_upload_enabled_summary">Off. Nothing is sent before you agree to the privacy statement.</string>
-    <string name="slop_upload_enabled_summary_on">On. Switch off to revoke consent and stop all sending immediately.</string>
-    <string name="slop_upload_related_title">Share related-video lists</string>
-    <string name="slop_upload_search_title">Share search results (never the query)</string>
-    <string name="slop_upload_list_title">Share trending, channel and playlist lists</string>
-    <string name="slop_upload_page_title">Share metadata of opened videos</string>
-    <string name="slop_upload_key_title">Access key</string>
-    <string name="slop_upload_key_summary">Optional shared key required by the server owner</string>
-    <string name="slop_install_token_title">Reset install token</string>
-    <string name="slop_install_token_summary">Random token: %1$s</string>
-    <string name="slop_install_token_none">No token yet (created only when something is sent)</string>
-    <string name="slop_install_token_reset">New random token will be used from now on</string>
-    <string name="slop_delete_title">Delete my contributed data</string>
-    <string name="slop_delete_summary">Ask the server to delete everything stored for the current token</string>
-    <string name="slop_delete_done">Deletion requested</string>
-    <string name="slop_delete_failed">Deletion failed: %1$s</string>
-    <string name="slop_no_server">Set a server URL first</string>
+    <string name="slop_privacy_summary">What the slop filter sends, why, and how long it is kept</string>
 
-    <string name="slop_consent_title">Contribute data?</string>
-    <string name="slop_consent_agree">I agree</string>
-    <string name="slop_consent_decline">Decline</string>
+    <string name="slop_consent_title">Slop filter: privacy notice</string>
+    <string name="slop_notice_intro">Using the slop filter requires the anonymous data contribution described below. It cannot be used without it. If you do not accept, the filter stays off and the rest of the app works normally. Nothing is sent before you accept, and switching the filter off stops all sending.</string>
+    <string name="slop_consent_agree">Accept and enable</string>
+    <string name="slop_consent_decline">Not now</string>
 
     <string-array name="slop_filter_action_entries">
         <item>@string/slop_filter_action_badge</item>

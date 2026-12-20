@@ -141,7 +141,7 @@ public class InfoListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
             return;
         }
         final List<? extends InfoItem> data = SlopHooks.process(layoutInflater.getContext(),
-                filterSource, infoItemList.size(), unfiltered);
+                filterSource, unfiltered);
         if (data.isEmpty()) {
             return;
         }

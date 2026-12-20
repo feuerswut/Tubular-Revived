@@ -1,6 +1,5 @@
 package org.schabi.newpipe.slop
 
-import android.app.Activity
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -14,38 +13,41 @@ import org.schabi.newpipe.settings.BasePreferenceFragment
 class SlopSettingsFragment : BasePreferenceFragment() {
     private val main = Handler(Looper.getMainLooper())
 
-    private val consentLauncher = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        // SlopConsentActivity stores consent itself; only reflect the state here
-        if (result.resultCode == Activity.RESULT_OK || result.resultCode == Activity.RESULT_CANCELED) {
-            refresh()
-        }
-    }
+    // SlopConsentActivity stores acceptance itself; only reflect the state here
+    private val noticeLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { refresh() }
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         addPreferencesFromResourceRegistry()
 
         findPreference<Preference>(SlopSettings.PRIVACY)?.setOnPreferenceClickListener {
-            consentLauncher.launch(SlopConsentActivity.intent(requireContext(), viewOnly = true))
+            noticeLauncher.launch(SlopConsentActivity.intent(requireContext(), viewOnly = true))
             true
         }
 
-        findPreference<SwitchPreferenceCompat>(SlopSettings.UPLOAD_ENABLED)
+        findPreference<SwitchPreferenceCompat>(SlopSettings.FILTER_ENABLED)
             ?.setOnPreferenceChangeListener { _, newValue ->
-                if (newValue == true) {
-                    // never switch on directly: only the consent screen's "I agree" does that
-                    consentLauncher.launch(SlopConsentActivity.intent(requireContext(), viewOnly = false))
-                } else {
-                    SlopConsent.revoke(requireContext())
-                    refresh()
+                val ctx = requireContext()
+                when {
+                    newValue != true -> {
+                        SlopConsent.disable(ctx)
+                        refresh()
+                        false
+                    }
+
+                    // the notice of this statement version was accepted before: just switch on
+                    SlopConsent.isAccepted(ctx) -> true
+
+                    else -> {
+                        // only the notice screen's accept button switches it on
+                        noticeLauncher.launch(SlopConsentActivity.intent(ctx, viewOnly = false))
+                        false
+                    }
                 }
-                false
             }
 
         findPreference<Preference>(SlopSettings.RULES_INFO)?.setOnPreferenceClickListener {
             val app = requireContext().applicationContext
-            if (SlopSettings.serverUrl(app) == null) {
+            if (SlopApi.baseUrl(app) == null) {
                 toast(getString(R.string.slop_no_server))
                 return@setOnPreferenceClickListener true
             }
@@ -62,34 +64,6 @@ class SlopSettingsFragment : BasePreferenceFragment() {
             }
             true
         }
-
-        findPreference<Preference>(SlopSettings.RESET_TOKEN)?.setOnPreferenceClickListener {
-            SlopSettings.resetInstallToken(requireContext())
-            toast(getString(R.string.slop_install_token_reset))
-            refresh()
-            true
-        }
-
-        findPreference<Preference>(SlopSettings.DELETE_DATA)?.setOnPreferenceClickListener {
-            val app = requireContext().applicationContext
-            if (SlopSettings.serverUrl(app) == null) {
-                toast(getString(R.string.slop_no_server))
-                return@setOnPreferenceClickListener true
-            }
-            SlopRuleStore.executor.execute {
-                val error = SlopReporter.requestDeletion(app)
-                main.post {
-                    toast(
-                        if (error == null) {
-                            app.getString(R.string.slop_delete_done)
-                        } else {
-                            app.getString(R.string.slop_delete_failed, error)
-                        }
-                    )
-                }
-            }
-            true
-        }
         refresh()
     }
 
@@ -100,19 +74,14 @@ class SlopSettingsFragment : BasePreferenceFragment() {
 
     private fun refresh() {
         val ctx = context ?: return
-        val granted = SlopConsent.isGranted(ctx)
-        findPreference<SwitchPreferenceCompat>(SlopSettings.UPLOAD_ENABLED)?.let {
-            it.isChecked = granted
-            it.setSummary(if (granted) R.string.slop_upload_enabled_summary_on else R.string.slop_upload_enabled_summary)
+        findPreference<SwitchPreferenceCompat>(SlopSettings.FILTER_ENABLED)?.let {
+            // a stored "on" without an accepted notice of the current version counts as off
+            it.isChecked = SlopSettings.filterEnabled(ctx)
         }
         findPreference<Preference>(SlopSettings.RULES_INFO)?.summary = SlopRuleStore.engine(ctx).ruleSet.let {
             val source = if (SlopRuleStore.remoteActive) R.string.slop_rules_remote else R.string.slop_rules_bundled
             getString(R.string.slop_rules_info_summary, it.version.toInt(), getString(source))
         }
-        findPreference<Preference>(SlopSettings.RESET_TOKEN)?.summary =
-            SlopSettings.prefs(ctx).getString(SlopSettings.INSTALL_TOKEN, null)
-                ?.let { getString(R.string.slop_install_token_summary, it) }
-                ?: getString(R.string.slop_install_token_none)
     }
 
     private fun toast(msg: String) {

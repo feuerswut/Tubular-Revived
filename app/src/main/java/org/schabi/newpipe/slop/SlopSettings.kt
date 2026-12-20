@@ -4,11 +4,10 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import androidx.preference.PreferenceManager
-import java.util.UUID
 
 /** Preference keys (also used literally in res/xml/slop_settings.xml) and accessors. */
 object SlopSettings {
-    // filter (all off by default)
+    // filter (off by default; switching it on requires accepting the privacy notice)
     const val FILTER_ENABLED = "slop_filter_enabled"
     const val FILTER_ACTION = "slop_filter_action" // "badge" | "hide"
     const val FILTER_STRENGTH = "slop_filter_strength" // "relaxed" | "balanced" | "strong"
@@ -24,28 +23,41 @@ object SlopSettings {
     const val RULES_MAX_VERSION = "slop_rules_max_version"
     const val RULES_LAST_CHECK = "slop_rules_last_check"
 
-    // server
-    const val SERVER_URL = "slop_server_url"
-    const val ALLOW_HTTP = "slop_allow_http"
+    /** Rule-set versions applied so far (comma-separated, debug info sent with batches). */
+    const val RULES_APPLIED = "slop_rules_applied"
 
-    // contribution (opt-in)
-    const val UPLOAD_ENABLED = "slop_upload_enabled"
-    const val UPLOAD_CONSENT_VERSION = "slop_upload_consent_version"
-    const val UPLOAD_KEY = "slop_upload_key"
-    const val UPLOAD_RELATED = "slop_upload_related"
-    const val UPLOAD_SEARCH = "slop_upload_search"
-    const val UPLOAD_LIST = "slop_upload_list"
-    const val UPLOAD_PAGE = "slop_upload_page"
-    const val INSTALL_TOKEN = "slop_install_token"
+    /** Rule-set load/update error codes not yet sent (comma-separated, fixed codes only). */
+    const val RULES_ERRORS = "slop_rules_errors"
+
+    // privacy notice
+    const val NOTICE_VERSION = "slop_notice_accepted_version"
     const val PRIVACY = "slop_privacy_statement"
-    const val RESET_TOKEN = "slop_reset_token"
-    const val DELETE_DATA = "slop_delete_data"
+
+    /**
+     * Keys of removed features (server URL, http switch, separate contribution opt-in with
+     * per-surface switches, access key, install token). Old values are ignored; the install
+     * token and the old consent are deleted at startup by [dropLegacyKeys].
+     */
+    private val LEGACY_KEYS = listOf(
+        "slop_server_url", "slop_allow_http", "slop_upload_enabled", "slop_upload_consent_version",
+        "slop_upload_key", "slop_upload_related", "slop_upload_search", "slop_upload_list",
+        "slop_upload_page", "slop_install_token"
+    )
 
     @JvmStatic
     fun prefs(context: Context): SharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
 
     @JvmStatic
-    fun filterEnabled(context: Context): Boolean = prefs(context).getBoolean(FILTER_ENABLED, false)
+    fun dropLegacyKeys(context: Context) {
+        val p = prefs(context)
+        if (LEGACY_KEYS.any { p.contains(it) }) {
+            p.edit { LEGACY_KEYS.forEach { remove(it) } }
+        }
+    }
+
+    /** Effective state: switched on AND the current privacy notice accepted. */
+    @JvmStatic
+    fun filterEnabled(context: Context): Boolean = prefs(context).getBoolean(FILTER_ENABLED, false) && SlopConsent.isAccepted(context)
 
     @JvmStatic
     fun surfaceEnabled(context: Context, surface: FilterSurface): Boolean {
@@ -72,33 +84,4 @@ object SlopSettings {
 
     @JvmStatic
     fun useAiLabel(context: Context): Boolean = prefs(context).getBoolean(USE_AI_LABEL, true)
-
-    /** Base URL without trailing slash, or null if unset or not allowed (http without opt-in). */
-    @JvmStatic
-    fun serverUrl(context: Context): String? {
-        val raw = prefs(context).getString(SERVER_URL, null)?.trim()?.trimEnd('/')
-        if (raw.isNullOrEmpty()) {
-            return null
-        }
-        return when {
-            raw.startsWith("https://") -> raw
-            raw.startsWith("http://") && prefs(context).getBoolean(ALLOW_HTTP, false) -> raw
-            else -> null
-        }
-    }
-
-    /** Random, resettable token; created lazily, only when something is about to be sent. */
-    @JvmStatic
-    fun installToken(context: Context): String {
-        val p = prefs(context)
-        p.getString(INSTALL_TOKEN, null)?.let { return it }
-        val token = UUID.randomUUID().toString()
-        p.edit { putString(INSTALL_TOKEN, token) }
-        return token
-    }
-
-    @JvmStatic
-    fun resetInstallToken(context: Context) {
-        prefs(context).edit { remove(INSTALL_TOKEN) }
-    }
 }

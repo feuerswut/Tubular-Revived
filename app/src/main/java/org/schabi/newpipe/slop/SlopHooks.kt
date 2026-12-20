@@ -18,23 +18,18 @@ object SlopHooks {
     private val verdicts: MutableMap<InfoItem, FilterVerdict> =
         Collections.synchronizedMap(WeakHashMap())
 
-    /** Supplies the surface and context URL of a list (implemented by list fragments). */
+    /** Supplies the coarse kind of a list (implemented by list fragments). */
     interface Source {
         fun getFilterSurface(): FilterSurface
-        fun getFilterContextUrl(): String?
     }
 
     /**
-     * Filters items about to be added to a list and reports them (only with consent).
+     * Filters items about to be added to a list and reports them (only while the filter is on,
+     * which requires the accepted privacy notice).
      * @return the items to show (HIDE verdicts removed)
      */
     @JvmStatic
-    fun <T : InfoItem> process(
-        context: Context,
-        source: Source?,
-        firstPosition: Int,
-        items: List<T>
-    ): List<T> {
+    fun <T : InfoItem> process(context: Context, source: Source?, items: List<T>): List<T> {
         val surface = source?.getFilterSurface() ?: FilterSurface.UNKNOWN
         val filtering = ContentFilters.anyEnabled(context, surface)
         val reporting = SlopReporter.wants(context, surface)
@@ -63,7 +58,7 @@ object SlopHooks {
         }
         if (reporting) {
             // what the service recommended, including items hidden locally
-            SlopReporter.reportList(context, surface, source?.getFilterContextUrl(), firstPosition, subjects)
+            SlopReporter.reportList(context, surface, subjects)
         }
         return shown
     }
@@ -89,11 +84,13 @@ object SlopHooks {
         return sb
     }
 
-    /** Watch page: remember the platform label, report (with consent), return the title to show. */
+    /**
+     * Watch page: remember the platform label, return the title to show. The opened video itself
+     * is never reported (that would be viewing history).
+     */
     @JvmStatic
     fun onStreamInfo(context: Context, info: StreamInfo): CharSequence? {
         SlopLabelCache.put(info.url, info.aiContentLabel)
-        SlopReporter.reportPage(context, info)
         val labeled = info.aiContentLabel == org.schabi.newpipe.extractor.stream.AiContentLabel.ALTERED_OR_SYNTHETIC
         val showLabel = labeled && SlopSettings.filterEnabled(context) && SlopSettings.useAiLabel(context)
         return if (showLabel && info.name != null) badge(context, info.name, R.string.slop_badge_ai_label) else info.name

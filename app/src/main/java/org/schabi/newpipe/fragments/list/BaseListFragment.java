@@ -72,21 +72,13 @@ public abstract class BaseListFragment<I, N> extends BaseStateFragment<I>
     }
 
     /**
-     * @return where this list is shown, for content filters and the opt-in slop reporter
+     * @return where this list is shown, for content filters and the slop reporter (coarse kind
+     * only; the reporter never learns which page or list the items came from)
      */
     @NonNull
     @Override
     public FilterSurface getFilterSurface() {
         return FilterSurface.UNKNOWN;
-    }
-
-    /**
-     * @return URL of what this list belongs to (e.g. the channel or the watched video)
-     */
-    @Nullable
-    @Override
-    public String getFilterContextUrl() {
-        return null;
     }
 
     @Override

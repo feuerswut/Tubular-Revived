@@ -5,6 +5,7 @@ import android.util.Base64
 import android.util.Log
 import androidx.core.content.edit
 import java.io.File
+import java.io.IOException
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import kotlinx.serialization.Serializable
@@ -19,6 +20,9 @@ import org.schabi.newpipe.R
  *  2. a remote rule set, accepted only if its Ed25519 signature verifies against the pinned key
  *     (R.string.slop_rules_public_key) AND its version is greater than every version accepted
  *     before (rollback protection; the highest version is kept in a separate preference).
+ *
+ * Also keeps the small debug record that is sent with contribution batches: the rule-set
+ * versions applied so far and fixed error codes of failed loads (see [RuleSetInfo]).
  */
 object SlopRuleStore {
     private const val TAG = "SlopRuleStore"
@@ -26,6 +30,10 @@ object SlopRuleStore {
     private const val CACHE = "slop/rules.signed.json"
     private const val FORMAT = "slop-rules-signed/1"
     private const val AUTO_UPDATE_INTERVAL_MS = 24L * 60 * 60 * 1000
+    private const val MAX_HISTORY = 10
+
+    /** Failure with a fixed, non-identifying code (sent as debug info; never a raw message). */
+    class RuleError(val code: String) : Exception(code)
 
     @Serializable
     data class Envelope(
@@ -78,27 +86,45 @@ object SlopRuleStore {
             if (file.exists()) verify(context, file.readBytes()) else null
         } catch (e: Exception) {
             Log.w(TAG, "Ignoring cached rule set: ${e.message}")
+            recordError(context, "cache_" + codeOf(e))
             null
         }
         // a cached set below the highest accepted version means the file was replaced: ignore it
         remoteActive = cached != null && cached.version > bundled.version && cached.version >= maxVersion
-        return SlopEngine(if (remoteActive) cached!! else bundled)
+        if (cached != null && !remoteActive && cached.version < maxVersion) {
+            recordError(context, "cache_rollback")
+        }
+        val active = if (remoteActive) cached!! else bundled
+        recordApplied(context, active.version)
+        return SlopEngine(active)
     }
 
     /** Verifies a signed envelope against the pinned key and returns the parsed payload. */
     @JvmStatic
     fun verify(context: Context, envelopeBytes: ByteArray): SlopRuleSet {
-        require(envelopeBytes.size <= SlopRuleSet.MAX_BYTES * 2) { "envelope too large" }
+        if (envelopeBytes.size > SlopRuleSet.MAX_BYTES * 2) throw RuleError("too_large")
         val pinned = context.getString(R.string.slop_rules_public_key).trim()
-        require(pinned.isNotEmpty()) { "no public key pinned in this build" }
-        val env = json.decodeFromString(Envelope.serializer(), String(envelopeBytes, Charsets.UTF_8))
-        require(env.format == FORMAT) { "unknown envelope format" }
-        val payload = Base64.decode(env.payload, Base64.DEFAULT)
-        val signature = Base64.decode(env.signature, Base64.DEFAULT)
-        val key = Base64.decode(pinned, Base64.DEFAULT)
-        require(Ed25519.verify(key, payload, signature)) { "bad signature" }
+        if (pinned.isEmpty()) throw RuleError("no_pinned_key")
+        val env = try {
+            json.decodeFromString(Envelope.serializer(), String(envelopeBytes, Charsets.UTF_8))
+        } catch (e: Exception) {
+            throw RuleError("bad_envelope")
+        }
+        if (env.format != FORMAT) throw RuleError("bad_format")
+        val ok = try {
+            val payload = Base64.decode(env.payload, Base64.DEFAULT)
+            val signature = Base64.decode(env.signature, Base64.DEFAULT)
+            val key = Base64.decode(pinned, Base64.DEFAULT)
+            if (Ed25519.verify(key, payload, signature)) payload else null
+        } catch (e: Exception) {
+            null
+        } ?: throw RuleError("bad_signature")
         // parse only after the signature has been verified
-        return SlopRuleSet.parse(payload)
+        return try {
+            SlopRuleSet.parse(ok)
+        } catch (e: Exception) {
+            throw RuleError("invalid_rule_set")
+        }
     }
 
     sealed class UpdateResult {
@@ -111,13 +137,13 @@ object SlopRuleStore {
     @JvmStatic
     fun update(context: Context): UpdateResult {
         val app = context.applicationContext
-        val base = SlopSettings.serverUrl(app) ?: return UpdateResult.Failed("no server URL")
+        val base = SlopApi.baseUrl(app) ?: return UpdateResult.Failed("no server in this build")
         SlopSettings.prefs(app).edit { putLong(SlopSettings.RULES_LAST_CHECK, System.currentTimeMillis()) }
         return try {
-            val request = Request.Builder().url("$base/rules").get().build()
+            val request = Request.Builder().url(base + SlopApi.RULES_PATH).get().build()
             val bytes = http.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) {
-                    return UpdateResult.Failed("HTTP ${response.code}")
+                    throw RuleError("http_${response.code}")
                 }
                 response.body.bytes()
             }
@@ -138,10 +164,13 @@ object SlopRuleStore {
             SlopSettings.prefs(app).edit { putLong(SlopSettings.RULES_MAX_VERSION, remote.version) }
             engine = SlopEngine(remote)
             remoteActive = true
+            recordApplied(app, remote.version)
             UpdateResult.Updated(remote.version)
         } catch (e: Exception) {
             Log.w(TAG, "Rule update failed", e)
-            UpdateResult.Failed(e.message ?: e.javaClass.simpleName)
+            val code = codeOf(e)
+            recordError(app, code)
+            UpdateResult.Failed(code)
         }
     }
 
@@ -159,5 +188,54 @@ object SlopRuleStore {
         p.edit { putLong(SlopSettings.RULES_LAST_CHECK, System.currentTimeMillis()) }
         val app = context.applicationContext
         executor.execute { update(app) }
+    }
+
+    // ---- debug record sent with batches ----
+
+    private fun codeOf(e: Exception): String = when (e) {
+        is RuleError -> e.code
+        is IOException -> "network"
+        else -> "internal"
+    }
+
+    private fun readList(context: Context, key: String): List<String> = SlopSettings.prefs(context).getString(key, null)
+        ?.split(',')?.filter { it.isNotEmpty() } ?: emptyList()
+
+    private fun writeList(context: Context, key: String, values: List<String>) {
+        SlopSettings.prefs(context).edit { putString(key, values.joinToString(",")) }
+    }
+
+    @Synchronized
+    private fun recordApplied(context: Context, version: Long) {
+        val versions = readList(context, SlopSettings.RULES_APPLIED).mapNotNull { it.toLongOrNull() }
+        if (version !in versions) {
+            writeList(context, SlopSettings.RULES_APPLIED, (versions + version).sorted().takeLast(MAX_HISTORY).map { it.toString() })
+        }
+    }
+
+    @Synchronized
+    private fun recordError(context: Context, code: String) {
+        val errors = readList(context, SlopSettings.RULES_ERRORS)
+        if (code !in errors) {
+            writeList(context, SlopSettings.RULES_ERRORS, (errors + code).takeLast(MAX_HISTORY))
+        }
+    }
+
+    /** Removes error codes once a batch carrying them was accepted by the server. */
+    @Synchronized
+    @JvmStatic
+    fun errorsSent(context: Context, sent: List<String>) {
+        writeList(context, SlopSettings.RULES_ERRORS, readList(context, SlopSettings.RULES_ERRORS) - sent.toSet())
+    }
+
+    @JvmStatic
+    fun debugInfo(context: Context): RuleSetInfo {
+        val active = engine(context).ruleSet.version
+        return RuleSetInfo(
+            active = active,
+            source = if (remoteActive) "remote" else "bundled",
+            applied = readList(context, SlopSettings.RULES_APPLIED).mapNotNull { it.toLongOrNull() },
+            errors = readList(context, SlopSettings.RULES_ERRORS)
+        )
     }
 }

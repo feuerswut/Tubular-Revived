@@ -95,6 +95,7 @@ open class App :
 
         // Initialize settings first because other initializations can use its values
         NewPipeSettings.initSettings(this)
+        org.schabi.newpipe.slop.SlopSettings.dropLegacyKeys(this)
 
         NewPipe.init(
             getDownloader(),

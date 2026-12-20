@@ -10,13 +10,15 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import org.schabi.newpipe.R
 import org.schabi.newpipe.util.ThemeHelper
 
 /**
- * Shows the privacy statement (assets/slop/privacy.html = docs/privacy.html, verbatim) and is
- * the ONLY place where upload consent can be granted ("I agree").
+ * Shows the privacy statement (assets/slop/privacy.html = docs/privacy.html, verbatim). In
+ * notice mode it is the ONLY place where the slop filter (and with it the anonymous data
+ * contribution) can be switched on ("Accept and enable"). "Not now" leaves the filter off.
  */
 class SlopConsentActivity : AppCompatActivity() {
 
@@ -51,7 +53,7 @@ class SlopConsentActivity : AppCompatActivity() {
                 finish()
             }
             button(R.string.slop_consent_agree) {
-                SlopConsent.grant(this)
+                SlopConsent.accept(this)
                 setResult(Activity.RESULT_OK)
                 finish()
             }
@@ -60,6 +62,16 @@ class SlopConsentActivity : AppCompatActivity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             fitsSystemWindows = true
+            if (!viewOnly) {
+                val pad = (16 * resources.displayMetrics.density).toInt()
+                addView(
+                    TextView(this@SlopConsentActivity).apply {
+                        setText(R.string.slop_notice_intro)
+                        setPadding(pad, pad, pad, pad / 2)
+                    },
+                    LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                )
+            }
             addView(web, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
             addView(
                 buttons,
