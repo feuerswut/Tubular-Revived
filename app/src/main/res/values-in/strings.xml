@@ -790,7 +790,6 @@
     <string name="short_million">%sM</string>
     <string name="short_billion">%sB</string>
 
-    <string name="kao_dialog_warning">Pada Agustus 2025, Google mengumumkan bahwa mulai September 2026, pemasangan aplikasi akan memerlukan verifikasi pengembang untuk semua aplikasi Android pada perangkat bersertifikasi, termasuk yang dipasang di luar Play Store. Karena pengembang Tubular-Revived tidak menyetujui persyaratan ini, NewPipe tidak akan lagi berfungsi pada perangkat Android bersertifikasi setelah waktu tersebut.</string>
     <string name="kao_dialog_more_info">Rincian</string>
     <string name="kao_solution">Solusi</string>
     <plurals name="export_subscriptions">
@@ -812,4 +811,5 @@
     <string name="api23_requirement_dialog_blogpost">Postingan</string>
     <string name="channel_tab_podcasts">Podcast</string>
     <string name="channel_tab_courses">Kursus</string>
+    <string name="kao_dialog_warning">Google telah mulai memberlakukan persyaratan verifikasi pengembang Android baru yang mempersulit pemasangan Tubular di Brasil, Indonesia, Singapura, dan Thailand, dengan peluncuran global yang direncanakan pada tahun 2027.\n\nKecuali persyaratan diubah, Tubular mungkin akan semakin sulit atau bahkan tidak mungkin di pasang pada perangkat Android bersertifikasi dalam waktu dekat.</string>
 </resources>

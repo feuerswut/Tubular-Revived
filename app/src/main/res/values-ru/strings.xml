@@ -35,7 +35,7 @@
     <string name="use_external_audio_player_title">Внешний аудиоплеер</string>
     <string name="background_player_playing_toast">Воспроизведение в фоновом режиме</string>
     <string name="theme_title">Тема</string>
-    <string name="dark_theme_title">Тёмная</string>
+    <string name="dark_theme_title">Темная</string>
     <string name="light_theme_title">Светлая</string>
     <string name="network_error">Ошибка сети</string>
     <string name="download_path_audio_title">Папка для скачанного аудио</string>
@@ -832,7 +832,6 @@
     <string name="sign_in_confirm_not_bot_error">%1$s отказался предоставить данные, запросив вход в аккаунт для подтверждения, что запрашивающий не является ботом.\n\nВозможно, ваш IP-адрес временно заблокирован %1$s, вы можете подождать некоторое время или переключиться на другой IP-адрес (например, включив/выключив VPN или переключившись с Wi-Fi на мобильный интернет).\n\nПожалуйста посмотрите <a href="%2$s">этот пункт FAQ</a> для получения дополнительной информации.</string>
     <string name="unsupported_content_in_country">Этот контент недоступен для выбранной страны контента.\n\nИзмените свой выбор в разделе «Настройки &gt; Контент &gt; Страна контента по умолчанию».</string>
 
-    <string name="kao_dialog_warning">В августе 2025 года, Google анонсировала, что с сентября 2026 года, установка приложений потребует верификации разработчика для всех Android приложений на сертифицированных устройствах, включая те, которые были установлены не через Play Store. Поскольку разработчики Tubular-Revived не согласны с этим требованием, NewPipe перестанет работать на сертифицированных Android устройствах после этой даты.</string>
     <string name="kao_dialog_more_info">Подробнее</string>
     <string name="kao_solution">Решение</string>
     <plurals name="export_subscriptions">
@@ -861,6 +860,9 @@
     <string name="api23_requirement_dialog_title">Tubular-Revived прекращает поддержку Android 5</string>
     <string name="api23_requirement_dialog_message">К сожалению, Tubular-Revived зависит от нескольких библиотек, которые прекратили поддерживать Android 5.0 и 5.1. Таким образом, к сожалению следующий выпуск Tubular-Revived будет работать только на устройствах с Android 6 или выше. Подробности в посте в блоге.</string>
     <string name="api23_requirement_dialog_blogpost">Пост в блоге</string>
+    <string name="channel_tab_podcasts">Подкасты</string>
+    <string name="channel_tab_courses">Курсы</string>
+    <string name="kao_dialog_warning">Google начала применять новое требование к разработчикам приложений для Android, из-за которого установка Tubular в Бразилии, Индонезии, Сингапуре и Таиланде стала более сложной. К 2027 году это требование планируется распространить на весь мир.\n\nЕсли правила не изменятся, то в ближайшем будущем установка Tubular на сертифицированные Android-устройства может стать затруднительной или вовсе невозможной.</string>
     <!-- Tubular Revived 0.29.2 -->
     <string name="import_converted_backup">Резервная копия %1$s преобразована для Tubular</string>
     <string name="import_foreign_settings_kept">Обнаружена резервная копия %1$s. %2$d настроек, которые Tubular не использует, сохранены, чтобы последующий экспорт их по-прежнему содержал.</string>

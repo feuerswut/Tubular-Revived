@@ -206,10 +206,10 @@
     <string name="title_activity_about">Σχετικά με το Tubular</string>
     <string name="title_licenses">Άδειες τρίτων κατασκευαστών</string>
     <string name="copyright" formatted="true">© %1$s από %2$s υπό %3$s</string>
-    <string name="tab_about">Πληροφορίες και συχνές ερωτήσεις</string>
-    <string name="app_description">Ανοιχτού κώδικα, ελαφριά εφαρμογή Android, για την αναπαραγωγή πολυμεσων από το διαδίκτυο.</string>
+    <string name="tab_about">Σχετικά και συχνές ερωτήσεις</string>
+    <string name="app_description">Ελαφριά και ελεύθερη εφαρμογή streaming για Android.</string>
     <string name="contribution_title">Συνεισφορά</string>
-    <string name="contribution_encouragement">Αν έχετε ιδέες για μετάφραση, αλλαγή σχεδιασμού, εκκαθάριση ή ριζικές αλλαγές κώδικα της εφαρμογής, η βοήθεια σας είναι πάντα ευπρόσδεκτη. Όσο περισσότερη έχουμε, τόσο καλύτεροι γινόμαστε!</string>
+    <string name="contribution_encouragement">Είτε έχετε ιδέες για μεταφράσεις, αλλαγές στον σχεδιασμό, βελτίωση του κώδικα ή σημαντικές αλλαγές σε αυτόν, κάθε βοήθεια είναι ευπρόσδεκτη. Όσο περισσότερα γίνονται, τόσο καλύτερο γίνεται!</string>
     <string name="view_on_github">Δείτε το στο GitHub</string>
     <string name="donation_title">Κάνε δωρεά</string>
     <string name="donation_encouragement">Το Tubular αναπτύσσεται από εθελοντές που δαπανούν τον ελεύθερο χρόνο τους για να σας προσφέρουν τη βέλτιστη δυνατή εμπειρία χρήστη. Ανταποδώστε το, για να βοηθήσετε τους προγραμματιστές του Tubular να το κάνουν ακόμα καλύτερο, όσο απολαμβάνουν ένα φλιτζάνι καφέ.</string>
@@ -806,7 +806,7 @@
     <string name="kao_dialog_more_info">Λεπτομέρειες</string>
     <string name="kao_solution">Λύση</string>
 
-    <string name="kao_dialog_warning">Τον Αύγουστο του 2025, η Google ανακοίνωσε ότι από τον Σεπτέμβριο του 2026, η εγκατάσταση εφαρμογών θα απαιτεί επαλήθευση προγραμματιστή για όλες τις εφαρμογές Android σε πιστοποιημένες συσκευές, συμπεριλαμβανομένων εκείνων που είναι εγκατεστημένες εκτός του Play Store. Δεδομένου ότι οι προγραμματιστές του Tubular-Revived δεν συμφωνούν με αυτήν την απαίτηση, το NewPipe δεν θα λειτουργεί πλέον σε πιστοποιημένες συσκευές Android μετά από αυτό το χρονικό διάστημα.</string>
+    <string name="kao_dialog_warning">Τον Αύγουστο του 2025, η Google ανακοίνωσε ότι από τον Σεπτέμβριο του 2026, η εγκατάσταση εφαρμογών θα απαιτεί επαλήθευση προγραμματιστή για όλες τις εφαρμογές Android σε πιστοποιημένες συσκευές, συμπεριλαμβανομένων εκείνων που είναι εγκατεστημένες εκτός του Play Store. Δεδομένου ότι οι προγραμματιστές του Tubular-Revived δεν συμφωνούν με αυτήν την απαίτηση, το Tubular δεν θα λειτουργεί πλέον σε πιστοποιημένες συσκευές Android μετά από αυτό το χρονικό διάστημα.</string>
     <plurals name="export_subscriptions">
         <item quantity="one">Εξαγωγή %d συνδρομής…</item>
         <item quantity="other">Εξαγωγή %d συνδρομών…</item>
