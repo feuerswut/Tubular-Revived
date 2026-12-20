@@ -7,7 +7,7 @@ import org.schabi.newpipe.R
 /**
  * The slop API endpoint. Not user-configurable: the base URL is defined in exactly one place,
  * the resource `slop_api_base_url` (res/values/slop.xml), set by the owner at build time.
- * Server side: the HFS plugin `tubular-antislop` (server/hfs-slop), canonical path
+ * Server side: the HFS plugin `tubular-antislop` (the private repo feuerswut/hfs-tubular-antislop), canonical path
  * `/~/plugins/tubular-antislop/`.
  */
 object SlopApi {

@@ -6,7 +6,7 @@ import org.schabi.newpipe.extractor.stream.AiContentLabel
 /*
  * THE ONLY DATA THAT IS EVER UPLOADED.
  *
- * Schema: server/hfs-slop/schema/ingest.schema.json. Privacy statement: docs/privacy.html.
+ * Schema: the private repo feuerswut/hfs-tubular-antislop/schema/ingest.schema.json. Privacy statement: docs/privacy.html.
  * Any field added here MUST be added to both, and the privacy statement version
  * (<meta name="slop-privacy-version">) MUST be increased so that users are asked again.
  *

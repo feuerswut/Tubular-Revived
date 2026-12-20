@@ -73,6 +73,8 @@ import io.reactivex.rxjava3.disposables.CompositeDisposable;
 
 public final class ExtractorHelper {
     private static final String TAG = ExtractorHelper.class.getSimpleName();
+    private static final String RYD_PROXY_URL =
+            "https://feuerswut.de/~/plugins/tubular-returnytdislike/";
     private static final InfoCache CACHE = InfoCache.getInstance();
 
     private ExtractorHelper() {
@@ -200,6 +202,7 @@ public final class ExtractorHelper {
         result.apiUrl =
                 prefs.getString(
                         context.getString(R.string.return_youtube_dislike_api_url_key), null);
+        result.proxyApiUrl = RYD_PROXY_URL;
 
         return result;
     }

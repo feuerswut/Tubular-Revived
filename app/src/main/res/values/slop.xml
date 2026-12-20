@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Pinned Ed25519 public key (raw 32 bytes, base64) of the slop rule-set signing key.
-         Generate with server/hfs-slop/tools/keygen.js. Empty = remote rule sets are refused. -->
-    <string name="slop_rules_public_key" translatable="false"></string>
+         Generate with the private repo feuerswut/hfs-tubular-antislop/tools/keygen.js. Empty = remote rule sets are refused. -->
+    <string name="slop_rules_public_key" translatable="false">F9JcHLuIHXqDjtRiSjJlDpvEdyEwBbg3Jex2uEQAOdQ=</string>
 
     <!-- Base URL of the slop API (HFS plugin tubular-antislop, canonical path
          /~/plugins/tubular-antislop/). Read only by org.schabi.newpipe.slop.SlopApi; the app
          appends v1/rules and v1/ingest. Not user-configurable. While the host ends with
          ".invalid" (placeholder) or the URL is not https, the app makes no slop network access. -->
-    <string name="slop_api_base_url" translatable="false">https://slop.invalid/~/plugins/tubular-antislop/</string>
+    <string name="slop_api_base_url" translatable="false">https://feuerswut.de/~/plugins/tubular-antislop/</string>
     <!-- Optional shared key sent as X-Slop-Key (plugin config accessKey). Ships in the APK, so it
          is not a secret; it only keeps casual scripts out. Empty = no header. -->
     <string name="slop_api_access_key" translatable="false"></string>

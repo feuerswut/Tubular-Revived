@@ -5,7 +5,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 
 /**
- * Versioned, data-driven slop rule set. Schema: server/hfs-slop/schema/rules.schema.json.
+ * Versioned, data-driven slop rule set. Schema: the private repo feuerswut/hfs-tubular-antislop/schema/rules.schema.json.
  * Nothing about what counts as slop is hard-coded in the app; the bundled default lives in
  * assets/slop/rules-default.json and newer signed versions can replace it.
  */

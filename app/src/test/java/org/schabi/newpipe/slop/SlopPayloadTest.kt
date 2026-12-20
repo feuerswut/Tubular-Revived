@@ -35,7 +35,7 @@ class SlopPayloadTest {
     @Test
     fun `batch contains only declared fields and no identifiers`() {
         val text = json.encodeToString(IngestBatch.serializer(), batch(SlopBatcher.MIN_BATCH))
-        // written for the server-side validator test (server/hfs-slop/test)
+        // written for the server-side validator test (the private repo feuerswut/hfs-tubular-antislop/test)
         File("build/slop-sample-batch.json").apply { parentFile?.mkdirs() }.writeText(text)
 
         val root = json.parseToJsonElement(text).jsonObject
