@@ -113,6 +113,28 @@ class ImportExportManager @JvmOverloads constructor(
     }
 
     /**
+     * Looks at the database in the backup [file] before it is imported, without changing anything.
+     * @return its version if it comes from a supported app but is newer than the newest version
+     * known for it (it can be imported, but some data may be missing), else `null`; also `null`
+     * if the backup has no database or it cannot be read (the import itself reports that)
+     */
+    fun newerSupportedBackupVersion(file: StoredFileHelper): Int? {
+        val temp = fileLocator.db.resolveSibling("${BackupFileLocator.FILE_NAME_DB}.check")
+        return try {
+            temp.deleteIfExists()
+            if (!ZipHelper.extractFileFromZip(file, BackupFileLocator.FILE_NAME_DB, temp)) {
+                null
+            } else {
+                ForeignBackupConverter.readNewerSupportedVersion(temp.toFile())
+            }
+        } catch (e: Exception) {
+            null
+        } finally {
+            temp.deleteIfExists()
+        }
+    }
+
+    /**
      * Removes everything that was imported from other apps and has no counterpart in Tubular:
      * settings that only exist there and the side table with their extra database values.
      * Tubular's own data and settings are not touched.

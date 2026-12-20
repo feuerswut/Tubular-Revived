@@ -394,9 +394,18 @@ public class BackupRestoreSettingsFragment extends BasePreferenceFragment {
             final StoredFileHelper file = new StoredFileHelper(
                     requireContext(), result.getData().getData(), ZIP_MIME_TYPE);
 
+            // a backup from a newer version of a supported app can still be imported: warn first
+            final Integer newerVersion = ZipHelper.isValidZipFile(file)
+                    ? manager.newerSupportedBackupVersion(file) : null;
+            final String message = newerVersion == null
+                    ? getString(R.string.override_current_data)
+                    : getString(R.string.import_newer_backup, newerVersion) + "\n\n"
+                            + getString(R.string.override_current_data);
+
             new androidx.appcompat.app.AlertDialog.Builder(requireActivity())
-                    .setMessage(R.string.override_current_data)
-                    .setPositiveButton(R.string.ok, (d, id) ->
+                    .setMessage(message)
+                    .setPositiveButton(newerVersion == null
+                            ? R.string.ok : R.string.import_anyway, (d, id) ->
                             importDatabase(file, lastImportDataUri))
                     .setNegativeButton(R.string.cancel, (d, id) ->
                             d.cancel())
@@ -445,13 +454,6 @@ public class BackupRestoreSettingsFragment extends BasePreferenceFragment {
                                         manager.getLastConvertedFrom().getDisplayName()),
                                 Toast.LENGTH_LONG)
                         .show();
-                if (ForeignBackupConverter.getLastNewerVersion() != null) {
-                    Toast.makeText(requireContext(),
-                                    getString(R.string.import_newer_backup,
-                                            ForeignBackupConverter.getLastNewerVersion()),
-                                    Toast.LENGTH_LONG)
-                            .show();
-                }
             }
 
             // if settings file exist, ask if it should be imported.

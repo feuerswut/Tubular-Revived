@@ -42,13 +42,26 @@ object ForeignBackupConverter {
     }
 
     /**
-     * Set by [prepareDatabase]: the version of the last checked backup database if it was newer
-     * than the newest one known for its app (it was converted on a best-effort basis), else `null`.
+     * @return `true` if [version] belongs to an app whose backups can be converted, but is newer
+     * than the newest version known for it: it is then converted on a best-effort basis
      */
     @JvmStatic
-    @Volatile
-    var lastNewerVersion: Int? = null
-        private set
+    fun isNewerSupportedVersion(version: Int): Boolean = version in (PIPEPIPE_DB_VERSION + 1)..PIPEPIPE_MAX_DB_VERSION
+
+    /**
+     * Reads the version of the backup database at [dbFile] without changing it.
+     * @return the version if it is newer than supported but still importable (see
+     * [isNewerSupportedVersion]), else `null`
+     */
+    @JvmStatic
+    fun readNewerSupportedVersion(dbFile: File): Int? {
+        val db = SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY)
+        try {
+            return db.version.takeIf { isNewerSupportedVersion(it) }
+        } finally {
+            db.close()
+        }
+    }
 
     data class PrefsReport(val source: BackupSource, val foreignKeys: Int)
 
@@ -172,12 +185,10 @@ object ForeignBackupConverter {
         val db = SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READWRITE)
         try {
             val version = db.version
-            lastNewerVersion = null
             var converter = converters.firstOrNull { it.dbVersion == version }
-            if (converter == null && version in (PIPEPIPE_DB_VERSION + 1)..PIPEPIPE_MAX_DB_VERSION) {
-                // a newer PipePipe: same family, try the known conversion and warn the user
+            if (converter == null && isNewerSupportedVersion(version)) {
+                // a newer PipePipe: same family, try the known conversion (the user was warned)
                 converter = PipePipe
-                lastNewerVersion = version
             }
             if (converter == null) {
                 if (version !in 1..Migrations.DB_VER_9) {
