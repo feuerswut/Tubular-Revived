@@ -445,6 +445,13 @@ public class BackupRestoreSettingsFragment extends BasePreferenceFragment {
                                         manager.getLastConvertedFrom().getDisplayName()),
                                 Toast.LENGTH_LONG)
                         .show();
+                if (ForeignBackupConverter.getLastNewerVersion() != null) {
+                    Toast.makeText(requireContext(),
+                                    getString(R.string.import_newer_backup,
+                                            ForeignBackupConverter.getLastNewerVersion()),
+                                    Toast.LENGTH_LONG)
+                            .show();
+                }
             }
 
             // if settings file exist, ask if it should be imported.

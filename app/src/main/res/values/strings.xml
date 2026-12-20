@@ -948,6 +948,7 @@
     <string name="sponsor_block_home_page_summary">View the official SponsorBlock website.</string>
     <string name="sponsor_block_enable_title">Enable SponsorBlock</string>
     <string name="sponsor_block_enable_summary">Use the SponsorBlock API to automatically skip sponsors in videos. This currently only works for YouTube videos.</string>
+    <string name="import_newer_backup">The backup is from a newer version of its app (database version %1$d). It was imported anyway, but some data may be missing.</string>
     <string name="import_converted_backup">Converted %1$s backup for use with Tubular</string>
     <string name="import_foreign_settings_kept">Detected a %1$s backup. %2$d settings that Tubular does not use were kept so a later export still contains them.</string>
     <string name="import_settings_vulnerable_format_pipepipe">These settings are stored in an old format that earlier PipePipe versions used. Only import backups that you made yourself or that come from a source you trust.</string>

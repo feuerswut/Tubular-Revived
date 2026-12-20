@@ -29,6 +29,7 @@ object ForeignBackupConverter {
     const val FOREIGN_EXTRA_TABLE = "foreign_backup_extra"
 
     private const val PIPEPIPE_DB_VERSION = 901
+    private const val PIPEPIPE_MAX_DB_VERSION = 999
     private const val PIPEPIPE_MARKER_KEY = "last_used_pipepipe_preferences_version"
     private const val MIN_PIPEPIPE_KEYS = 5
 
@@ -39,6 +40,15 @@ object ForeignBackupConverter {
         PIPEPIPE("PipePipe"),
         GENERIC("another app")
     }
+
+    /**
+     * Set by [prepareDatabase]: the version of the last checked backup database if it was newer
+     * than the newest one known for its app (it was converted on a best-effort basis), else `null`.
+     */
+    @JvmStatic
+    @Volatile
+    var lastNewerVersion: Int? = null
+        private set
 
     data class PrefsReport(val source: BackupSource, val foreignKeys: Int)
 
@@ -132,7 +142,7 @@ object ForeignBackupConverter {
     @JvmStatic
     fun detectSource(dbVersion: Int?, prefKeys: Set<String>): BackupSource {
         val pipePipeKeys = prefKeys.count { it in ForeignKeys.PIPEPIPE }
-        val isPipePipe = dbVersion == PIPEPIPE_DB_VERSION ||
+        val isPipePipe = dbVersion in PIPEPIPE_DB_VERSION..PIPEPIPE_MAX_DB_VERSION ||
             PIPEPIPE_MARKER_KEY in prefKeys ||
             pipePipeKeys >= MIN_PIPEPIPE_KEYS
         val isRevived = "sponsor_block_proxy_url" in prefKeys ||
@@ -162,7 +172,13 @@ object ForeignBackupConverter {
         val db = SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READWRITE)
         try {
             val version = db.version
-            val converter = converters.firstOrNull { it.dbVersion == version }
+            lastNewerVersion = null
+            var converter = converters.firstOrNull { it.dbVersion == version }
+            if (converter == null && version in (PIPEPIPE_DB_VERSION + 1)..PIPEPIPE_MAX_DB_VERSION) {
+                // a newer PipePipe: same family, try the known conversion and warn the user
+                converter = PipePipe
+                lastNewerVersion = version
+            }
             if (converter == null) {
                 if (version !in 1..Migrations.DB_VER_9) {
                     throw IOException("Unsupported backup database version $version")
