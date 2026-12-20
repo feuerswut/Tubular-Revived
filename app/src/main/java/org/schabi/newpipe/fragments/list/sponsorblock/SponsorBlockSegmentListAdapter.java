@@ -3,7 +3,6 @@ package org.schabi.newpipe.fragments.list.sponsorblock;
 import static org.schabi.newpipe.util.TimeUtils.millisecondsToString;
 
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -12,7 +11,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
-import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.schabi.newpipe.R;
@@ -257,17 +255,10 @@ public class SponsorBlockSegmentListAdapter extends
 
             final Context context = itemView.getContext();
 
-            final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-            final String apiUrl = prefs.getString(context
-                    .getString(R.string.sponsor_block_api_url_key), null);
-            if (apiUrl == null || apiUrl.isEmpty()) {
-                return;
-            }
-
             voteSubscriber = Single.fromCallable(() -> {
                         isVoting = true;
                         return SponsorBlockExtractorHelper.submitSponsorBlockSegmentVote(
-                                segmentUuid, apiUrl, value);
+                                segmentUuid, SponsorBlockHelper.API_URL, value);
                     })
                     .subscribeOn(Schedulers.io())
                     .observeOn(AndroidSchedulers.mainThread())

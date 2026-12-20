@@ -830,8 +830,6 @@
     <string name="channel_tab_podcasts">Podcastler</string>
     <string name="channel_tab_courses">Dersler</string>
     <!-- Tubular Revived 0.29.2 -->
-    <string name="sponsor_block_proxy_url_title">Önbellek proxy URL\'si</string>
-    <string name="sponsor_block_proxy_url_summary">İşleri hızlandırmak için segmentler ilk olarak buradan sorgulanır. Boşsa veya başarısız olursa yukarıdaki API URL\'si kullanılır. Proxy, SponsorBlock sunucusu gibi IP adresinizi ve karma videonun kimliğinin ilk 4 karakterini görür.</string>
     <string name="import_converted_backup">%1$s yedeği Tubular için dönüştürüldü</string>
     <string name="import_foreign_settings_kept">%1$s yedeği algılandı. Tubular\'ın kullanmadığı %2$d ayar, sonraki bir dışa aktarmada yine yer alması için saklandı.</string>
     <string name="import_settings_vulnerable_format_pipepipe">Bu ayarlar, PipePipe\'in önceki sürümlerinin kullandığı eski bir biçimde saklanıyor. Yalnızca kendi aldığınız veya güvendiğiniz bir kaynaktan gelen yedekleri içe aktarın.</string>

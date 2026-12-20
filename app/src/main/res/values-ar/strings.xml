@@ -897,8 +897,6 @@
     <string name="channel_tab_courses">الدورات</string>
     <string name="channel_tab_podcasts">البودكاست</string>
     <!-- Tubular Revived 0.29.2 -->
-    <string name="sponsor_block_proxy_url_title">عنوان وكيل التخزين المؤقت</string>
-    <string name="sponsor_block_proxy_url_summary">يُستعلم عنه أولًا لجلب المقاطع بهدف التسريع. إذا كان فارغًا أو فشل، يُستخدم عنوان واجهة API أعلاه بدلًا منه. يرى الوكيل عنوان IP الخاص بك وأول 4 أحرف من معرّف الفيديو المُشفَّر، تمامًا مثل خادم SponsorBlock.</string>
     <string name="import_converted_backup">تم تحويل نسخة %1$s الاحتياطية لاستخدامها مع Tubular</string>
     <string name="import_foreign_settings_kept">تم اكتشاف نسخة احتياطية من %1$s. تم الاحتفاظ بـ %2$d من الإعدادات التي لا يستخدمها Tubular حتى يظل أي تصدير لاحق يتضمنها.</string>
     <string name="import_settings_vulnerable_format_pipepipe">هذه الإعدادات محفوظة بتنسيق قديم كانت تستخدمه إصدارات PipePipe السابقة. استورد فقط النسخ الاحتياطية التي أنشأتها بنفسك أو التي تأتي من مصدر موثوق.</string>

@@ -813,8 +813,6 @@
     <string name="channel_tab_podcasts">播客</string>
     <string name="channel_tab_courses">课程</string>
     <!-- Tubular Revived 0.29.2 -->
-    <string name="sponsor_block_proxy_url_title">缓存代理 URL</string>
-    <string name="sponsor_block_proxy_url_summary">为加快速度，会优先向它查询片段。如果为空或失败，则改用上方的 API URL。与 SponsorBlock 服务器一样，代理能看到你的 IP 地址和经过哈希的视频 ID 的前 4 个字符。</string>
     <string name="import_converted_backup">已转换 %1$s 备份以供 Tubular 使用</string>
     <string name="import_foreign_settings_kept">检测到 %1$s 备份。Tubular 不使用的 %2$d 项设置已保留，以便之后导出时仍包含它们。</string>
     <string name="import_settings_vulnerable_format_pipepipe">这些设置以早期 PipePipe 版本使用的旧格式保存。请只导入你自己创建的、或来自可信来源的备份。</string>

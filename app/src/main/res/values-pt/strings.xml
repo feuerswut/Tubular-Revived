@@ -846,8 +846,6 @@
     <string name="api23_requirement_dialog_blogpost">Postagem no blog</string>
     <string name="channel_tab_courses">Cursos</string>
     <!-- Tubular Revived 0.29.2 -->
-    <string name="sponsor_block_proxy_url_title">URL do proxy de cache</string>
-    <string name="sponsor_block_proxy_url_summary">É consultado primeiro para obter os segmentos e acelerar o processo. Se estiver vazio ou falhar, é usado o URL da API acima. O proxy vê o seu endereço IP e os primeiros 4 caracteres do ID de vídeo em hash, tal como o servidor do SponsorBlock.</string>
     <string name="import_converted_backup">Cópia de segurança de %1$s convertida para uso no Tubular</string>
     <string name="import_foreign_settings_kept">Foi detetada uma cópia de segurança de %1$s. Foram mantidas %2$d definições que o Tubular não usa, para que uma exportação posterior as continue a incluir.</string>
     <string name="import_settings_vulnerable_format_pipepipe">Estas definições estão guardadas num formato antigo que as versões anteriores do PipePipe usavam. Importe apenas cópias de segurança feitas por si ou de uma fonte de confiança.</string>

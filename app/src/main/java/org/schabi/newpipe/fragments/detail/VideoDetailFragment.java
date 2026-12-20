@@ -123,6 +123,7 @@ import org.schabi.newpipe.util.NavigationHelper;
 import org.schabi.newpipe.util.PermissionHelper;
 import org.schabi.newpipe.extractor.returnyoutubedislike.ReturnYouTubeDislikeInfo;
 import org.schabi.newpipe.util.PlayButtonHelper;
+import org.schabi.newpipe.util.SponsorBlockHelper;
 import org.schabi.newpipe.util.SponsorBlockMode;
 import org.schabi.newpipe.util.StreamTypeUtil;
 import org.schabi.newpipe.util.ThemeHelper;
@@ -2764,18 +2765,11 @@ public final class VideoDetailFragment
 
         final Context context = requireContext();
 
-        final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-        final String apiUrl = prefs.getString(context
-                .getString(R.string.sponsor_block_api_url_key), null);
-        if (apiUrl == null || apiUrl.isEmpty()) {
-            return;
-        }
-
         submitSegmentSubscriber = Single.fromCallable(() ->
                         SponsorBlockExtractorHelper.submitSponsorBlockSegment(
                                 currentInfo,
                                 newSegment,
-                                apiUrl))
+                                SponsorBlockHelper.API_URL))
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(response -> {

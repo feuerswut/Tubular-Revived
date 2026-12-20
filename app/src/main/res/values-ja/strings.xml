@@ -813,8 +813,6 @@
     <string name="channel_tab_podcasts">ポッドキャスト</string>
     <string name="channel_tab_courses">コース</string>
     <!-- Tubular Revived 0.29.2 -->
-    <string name="sponsor_block_proxy_url_title">キャッシュプロキシのURL</string>
-    <string name="sponsor_block_proxy_url_summary">高速化のため、セグメントはまずここに問い合わせます。空の場合や失敗した場合は、上のAPI URLを使用します。プロキシには、SponsorBlockサーバーと同様に、IPアドレスとハッシュ化した動画IDの先頭4文字が見えます。</string>
     <string name="import_converted_backup">%1$sのバックアップをTubular用に変換しました</string>
     <string name="import_foreign_settings_kept">%1$sのバックアップを検出しました。Tubularが使用しない設定%2$d件は、後のエクスポートにも含まれるよう保持しました。</string>
     <string name="import_settings_vulnerable_format_pipepipe">これらの設定は、以前のバージョンのPipePipeが使っていた古い形式で保存されています。自分で作成したバックアップか、信頼できる提供元のものだけをインポートしてください。</string>

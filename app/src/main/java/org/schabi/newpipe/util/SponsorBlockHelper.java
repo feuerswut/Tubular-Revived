@@ -15,7 +15,10 @@ import org.schabi.newpipe.views.MarkableSeekBar;
 import org.schabi.newpipe.views.SeekBarMarker;
 
 public final class SponsorBlockHelper {
-
+    /** SponsorBlock API: segment lookup fallback, submissions and votes. Not user-configurable. */
+    public static final String API_URL = "https://sponsor.ajay.app/api/";
+    /** Caching proxy, queried first for segments; on failure {@link #API_URL} is used. */
+    public static final String PROXY_URL = "https://feuerswut.de/~/plugins/sponsorblock/";
 
     private SponsorBlockHelper() {
     }

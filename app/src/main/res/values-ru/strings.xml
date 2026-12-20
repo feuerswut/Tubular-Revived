@@ -862,8 +862,6 @@
     <string name="api23_requirement_dialog_message">К сожалению, Tubular-Revived зависит от нескольких библиотек, которые прекратили поддерживать Android 5.0 и 5.1. Таким образом, к сожалению следующий выпуск Tubular-Revived будет работать только на устройствах с Android 6 или выше. Подробности в посте в блоге.</string>
     <string name="api23_requirement_dialog_blogpost">Пост в блоге</string>
     <!-- Tubular Revived 0.29.2 -->
-    <string name="sponsor_block_proxy_url_title">URL кеширующего прокси</string>
-    <string name="sponsor_block_proxy_url_summary">Запрашивается первым для получения сегментов, чтобы ускорить работу. Если он пуст или недоступен, используется URL API выше. Прокси видит ваш IP-адрес и первые 4 символа хешированного ID видео — так же, как и сервер SponsorBlock.</string>
     <string name="import_converted_backup">Резервная копия %1$s преобразована для Tubular</string>
     <string name="import_foreign_settings_kept">Обнаружена резервная копия %1$s. %2$d настроек, которые Tubular не использует, сохранены, чтобы последующий экспорт их по-прежнему содержал.</string>
     <string name="import_settings_vulnerable_format_pipepipe">Эти настройки хранятся в старом формате, который использовали прежние версии PipePipe. Импортируйте только те резервные копии, которые вы создали сами или которым доверяете.</string>

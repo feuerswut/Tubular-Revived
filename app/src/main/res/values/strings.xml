@@ -948,10 +948,6 @@
     <string name="sponsor_block_home_page_summary">View the official SponsorBlock website.</string>
     <string name="sponsor_block_enable_title">Enable SponsorBlock</string>
     <string name="sponsor_block_enable_summary">Use the SponsorBlock API to automatically skip sponsors in videos. This currently only works for YouTube videos.</string>
-    <string name="sponsor_block_api_url_title">API Url</string>
-    <string name="sponsor_block_api_url_summary">The url to use when querying the SponsorBlock API. This must be set for SponsorBlock to work.</string>
-    <string name="sponsor_block_proxy_url_title">Caching proxy URL</string>
-    <string name="sponsor_block_proxy_url_summary">Queried first for segments to speed things up. If it is empty or fails, the API URL above is used instead. The proxy sees your IP address and the first 4 characters of the hashed video ID, the same as the SponsorBlock server does.</string>
     <string name="import_converted_backup">Converted %1$s backup for use with Tubular</string>
     <string name="import_foreign_settings_kept">Detected a %1$s backup. %2$d settings that Tubular does not use were kept so a later export still contains them.</string>
     <string name="import_settings_vulnerable_format_pipepipe">These settings are stored in an old format that earlier PipePipe versions used. Only import backups that you made yourself or that come from a source you trust.</string>
@@ -992,10 +988,8 @@
     <string name="sponsor_block_notifications_summary">Show a toast notification when a sponsor is automatically skipped.</string>
     <string name="sponsor_block_privacy_title">View Privacy Policy</string>
     <string name="sponsor_block_privacy_summary">View SponsorBlock\'s privacy policy.</string>
-    <string name="sponsor_block_api_url_help_text">This is the URL that will be queried when the application needs to know which parts of a video to skip.\n\nYou can set the official URL by clicking the \'Use Official\' option below, though it is highly recommended you view SponsorBlock\'s privacy policy before you do.</string>
     <string name="sponsor_block_privacy_policy_text">SponsorBlock Privacy Policy</string>
     <string name="sponsor_block_homepage_url">https://sponsor.ajay.app/</string>
-    <string name="sponsor_block_default_api_url">https://sponsor.ajay.app/api/</string>
     <string name="sponsor_block_privacy_policy_url">https://gist.github.com/ajayyy/aa9f8ded2b573d4f73a3ffa0ef74f796</string>
     <string name="sponsor_block_skip_sponsor_toast">Skipped sponsor</string>
     <string name="sponsor_block_skip_intro_toast">Skipped intermission/intro</string>

@@ -50,6 +50,7 @@ period, or when the user checks manually). Everything below is optional except `
   There is deliberately no "don't ask again" option.
 
 ## SponsorBlock proxy
-The app asks `https://feuerswut.de/~/plugins/sponsorblock/skipSegments/<hash prefix>?...` first (setting
-"Caching proxy URL", empty disables it) and falls back to the official API on any non-200
-answer. Server side: the `hfs-sponsorblock-proxy` HFS plugin.
+The app asks `https://feuerswut.de/~/plugins/sponsorblock/skipSegments/<hash prefix>?...` first
+(constant `SponsorBlockHelper.PROXY_URL`, not user-configurable) and falls back to the official API
+(`SponsorBlockHelper.API_URL`, `https://sponsor.ajay.app/api/`) on any non-200 answer. Server side:
+the `hfs-sponsorblock-proxy` HFS plugin.

@@ -864,8 +864,6 @@
     <string name="channel_tab_podcasts">Podcasty</string>
     <string name="channel_tab_courses">Kursy</string>
     <!-- Tubular Revived 0.29.2 -->
-    <string name="sponsor_block_proxy_url_title">Adres URL serwera proxy z pamięcią podręczną</string>
-    <string name="sponsor_block_proxy_url_summary">Odpytywany jako pierwszy o segmenty, aby przyspieszyć działanie. Jeśli jest pusty lub zawiedzie, używany jest adres URL API powyżej. Serwer proxy widzi Twój adres IP i pierwsze 4 znaki zahaszowanego identyfikatora filmu, tak samo jak serwer SponsorBlock.</string>
     <string name="import_converted_backup">Przekonwertowano kopię zapasową %1$s do użycia w Tubular</string>
     <string name="import_foreign_settings_kept">Wykryto kopię zapasową %1$s. Zachowano %2$d ustawień, których Tubular nie używa, aby późniejszy eksport nadal je zawierał.</string>
     <string name="import_settings_vulnerable_format_pipepipe">Te ustawienia są zapisane w starym formacie używanym przez wcześniejsze wersje PipePipe. Importuj tylko kopie zapasowe, które sam wykonałeś lub które pochodzą z zaufanego źródła.</string>
