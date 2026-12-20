@@ -1,39 +1,44 @@
 'use strict'
-// Private HFS (rejetto HTTP File Server) plugin for Tubular-Revived's slop filter.
-//   GET  <prefix>/rules   -> signed rule set (storage/rules.signed.json, produced by tools/sign-rules.js)
-//   POST <prefix>/ingest  -> opt-in ingestion batch (schema/ingest.schema.json), stored as JSONL
-//   POST <prefix>/delete  -> { installToken } deletes everything stored for that token
-// See README.md. No client IP or headers are stored; request logging is off for these routes.
+// HFS (rejetto HTTP File Server) plugin "tubular-antislop" for Tubular-Revived's slop filter.
+// Canonical base path only (no alias): /~/plugins/tubular-antislop/
+//   GET  /~/plugins/tubular-antislop/v1/rules   -> signed rule set (storage/rules.signed.json, from tools/sign-rules.js)
+//   POST /~/plugins/tubular-antislop/v1/ingest  -> anonymous batch (schema/ingest.schema.json), stored as JSONL
+// See README.md. Batches carry no identifier; no client IP, headers or exact time are stored, and
+// request logging is off for these routes. There is no delete route: nothing identifies a contributor.
 
-exports.version = 1
+exports.version = 2
 exports.apiRequired = 9
-exports.description = 'Private slop rule-set + ingestion API for Tubular-Revived'
-exports.repo = ''
+exports.description = 'Signed slop rule sets + anonymous ingestion API for Tubular-Revived'
+exports.repo = 'feuerswut/hfs-tubular-antislop'
+
+const PLUGIN_ID = 'tubular-antislop'
 
 exports.config = {
-    prefix: { type: 'string', defaultValue: '/slop/v1', label: 'URL prefix', helperText: 'Base path of the API' },
     accessKey: { type: 'string', defaultValue: '', label: 'Access key',
-        helperText: 'If set, ingest/delete require header X-Slop-Key with this value' },
+        helperText: 'If set, ingest requires header X-Slop-Key with this value. It ships inside the app, so it is not a secret.' },
     retentionDays: { type: 'number', defaultValue: 90, min: 1, label: 'Retention (days)',
         helperText: 'Must match docs/privacy.html' },
     maxBodyKb: { type: 'number', defaultValue: 1024, min: 16, label: 'Max request size (KiB)' },
-    perTokenPerHour: { type: 'number', defaultValue: 120, min: 1, label: 'Max ingest requests per token per hour' },
+    minItems: { type: 'number', defaultValue: 50, min: 1, label: 'Minimum items per batch',
+        helperText: 'Smaller batches are rejected. Must not be above the app\'s batch size (50).' },
     logRequests: { type: 'boolean', defaultValue: false, label: 'Log requests to these routes',
         helperText: 'Keep off: the privacy statement promises no request logging' },
 }
 
-exports.init = api => {
+/**
+ * Builds the middleware. Separate from init so that tests can drive it with a fake ctx.
+ * @param {{ id?: string, storageDir: string, getConfig: (k: string) => any, log: (...a: any[]) => void }} api
+ */
+function createMiddleware(api) {
     const fs = require('fs')
     const path = require('path')
     const crypto = require('crypto')
-    const { checkBatch, UUID4 } = require('./lib/ingest-check')
+    const { checkBatch } = require('./lib/ingest-check')
 
-    const dir = api.storageDir
-    const ingestDir = path.join(dir, 'ingest')
-    const rulesFile = path.join(dir, 'rules.signed.json')
+    const ingestDir = path.join(api.storageDir, 'ingest')
+    const rulesFile = path.join(api.storageDir, 'rules.signed.json')
     fs.mkdirSync(ingestDir, { recursive: true })
-
-    const rate = new Map() // token -> { hour, count }, memory only
+    const base = `/~/plugins/${api.id || PLUGIN_ID}`
 
     function keyOk(ctx) {
         const want = String(api.getConfig('accessKey') || '')
@@ -66,7 +71,7 @@ exports.init = api => {
         ctx.stop()
     }
 
-    const dayFile = date => path.join(ingestDir, date.toISOString().slice(0, 10) + '.jsonl')
+    const today = () => new Date().toISOString().slice(0, 10)
 
     function purgeOld() {
         const keepMs = api.getConfig('retentionDays') * 86400000
@@ -78,73 +83,43 @@ exports.init = api => {
             }
     }
 
-    function deleteToken(token) {
-        let removed = 0
-        for (const f of fs.readdirSync(ingestDir)) {
-            if (!f.endsWith('.jsonl')) continue
-            const p = path.join(ingestDir, f)
-            const lines = fs.readFileSync(p, 'utf8').split('\n').filter(Boolean)
-            const keep = lines.filter(l => {
-                try { return JSON.parse(l).batch.installToken !== token } catch { return true }
-            })
-            if (keep.length !== lines.length) {
-                removed += lines.length - keep.length
-                const tmp = p + '.tmp'
-                fs.writeFileSync(tmp, keep.length ? keep.join('\n') + '\n' : '')
-                fs.renameSync(tmp, p)
+    async function middleware(ctx) {
+        if (!ctx.path.startsWith(base + '/')) return
+        const route = ctx.path.slice(base.length)
+        if (route !== '/v1/rules' && route !== '/v1/ingest') return // e.g. the plugin's public files
+        if (!api.getConfig('logRequests')) ctx.state.dontLog = true
+        ctx.set('Cache-Control', 'no-store')
+        try {
+            if (route === '/v1/rules') {
+                if (ctx.method !== 'GET') return reply(ctx, 405)
+                if (!fs.existsSync(rulesFile)) return reply(ctx, 404, 'no rule set published')
+                ctx.type = 'application/json'
+                return reply(ctx, 200, fs.readFileSync(rulesFile))
             }
+            if (ctx.method !== 'POST') return reply(ctx, 405)
+            if (!keyOk(ctx)) return reply(ctx, 403)
+            let batch
+            try { batch = JSON.parse(await readBody(ctx)) } catch (e) { return reply(ctx, e.status || 400, 'bad json') }
+            const err = checkBatch(batch, { minItems: api.getConfig('minItems') })
+            if (err) return reply(ctx, 422, err)
+            // stored: the UTC day of receipt + the validated batch; never IP, headers or exact time
+            const day = today()
+            fs.appendFileSync(path.join(ingestDir, day + '.jsonl'), JSON.stringify({ receivedDay: day, batch }) + '\n')
+            return reply(ctx, 204)
+        } catch (e) {
+            api.log('slop: error', e && e.message)
+            return reply(ctx, e.status || 500)
         }
-        return removed
     }
 
+    return { middleware, purgeOld, base }
+}
+
+exports.createMiddleware = createMiddleware
+
+exports.init = api => {
+    const { middleware, purgeOld } = createMiddleware(api)
     purgeOld()
     api.setInterval(purgeOld, 6 * 3600 * 1000)
-
-    return {
-        async middleware(ctx) {
-            const prefix = String(api.getConfig('prefix') || '/slop/v1').replace(/\/+$/, '')
-            if (!ctx.path.startsWith(prefix + '/')) return
-            if (!api.getConfig('logRequests')) ctx.state.dontLog = true
-            const route = ctx.path.slice(prefix.length)
-            ctx.set('Cache-Control', 'no-store')
-            try {
-                if (route === '/rules' && ctx.method === 'GET') {
-                    if (!fs.existsSync(rulesFile)) return reply(ctx, 404, 'no rule set published')
-                    ctx.type = 'application/json'
-                    return reply(ctx, 200, fs.readFileSync(rulesFile))
-                }
-                if (route === '/ingest' && ctx.method === 'POST') {
-                    if (!keyOk(ctx)) return reply(ctx, 403)
-                    let batch
-                    try { batch = JSON.parse(await readBody(ctx)) } catch (e) { return reply(ctx, e.status || 400, 'bad json') }
-                    const err = checkBatch(batch)
-                    if (err) return reply(ctx, 422, err)
-                    const hour = Math.floor(Date.now() / 3600000)
-                    const r = rate.get(batch.installToken)
-                    if (r && r.hour === hour && r.count >= api.getConfig('perTokenPerHour')) return reply(ctx, 429)
-                    rate.set(batch.installToken, { hour, count: r && r.hour === hour ? r.count + 1 : 1 })
-                    if (rate.size > 100000) rate.clear()
-                    // stored: receive time (server clock, hour precision) + the validated batch; never IP/headers
-                    const receivedAtHour = new Date(hour * 3600000).toISOString()
-                    fs.appendFileSync(dayFile(new Date()), JSON.stringify({ receivedAtHour, batch }) + '\n')
-                    return reply(ctx, 204)
-                }
-                if (route === '/delete' && ctx.method === 'POST') {
-                    if (!keyOk(ctx)) return reply(ctx, 403)
-                    let body
-                    try { body = JSON.parse(await readBody(ctx)) } catch (e) { return reply(ctx, e.status || 400, 'bad json') }
-                    if (!body || typeof body.installToken !== 'string' || !UUID4.test(body.installToken))
-                        return reply(ctx, 422, 'installToken must be a UUIDv4')
-                    const removed = deleteToken(body.installToken)
-                    rate.delete(body.installToken)
-                    api.log('slop: deletion request processed, records removed:', removed)
-                    return reply(ctx, 204)
-                }
-                return reply(ctx, 404)
-            } catch (e) {
-                api.log('slop: error', e && e.message)
-                return reply(ctx, e.status || 500)
-            }
-        },
-    }
+    return { middleware }
 }

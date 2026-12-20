@@ -1,10 +1,14 @@
 // Strict validator for ingestion batches; mirrors schema/ingest.schema.json.
 // Unknown properties are rejected so that nothing outside the privacy statement can be stored.
+// There is deliberately no identifier of any kind in a batch (no token, no timestamp).
 'use strict'
 
-const UUID4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
 const DAY = /^\d{4}-\d{2}-\d{2}$/
-const AI_LABELS = ['UNKNOWN', 'NOT_LABELED', 'ALTERED_OR_SYNTHETIC']
+const CODE = /^[a-z0-9_]{1,40}$/
+const AI_LABELS = ['UNKNOWN', 'ALTERED_OR_SYNTHETIC']
+const SURFACES = ['search', 'related', 'list']
+const MAX_ITEMS = 500
+const DEFAULT_MIN_ITEMS = 50
 
 class Invalid extends Error {}
 
@@ -21,19 +25,16 @@ const int = (v, at, opt) => {
     if (v === undefined && opt) return
     if (!Number.isInteger(v) || v < 0) throw new Invalid(`${at} must be a non-negative integer`)
 }
-const num = (v, at, opt) => {
-    if (v === undefined && opt) return
+const num = (v, at) => {
     if (typeof v !== 'number' || !isFinite(v)) throw new Invalid(`${at} must be a number`)
 }
 const bool = (v, at) => {
     if (v !== undefined && typeof v !== 'boolean') throw new Invalid(`${at} must be a boolean`)
 }
-const arr = (v, at, max, each, opt) => {
-    if (v === undefined && opt) return
+const arr = (v, at, max, each) => {
     if (!Array.isArray(v) || v.length > max) throw new Invalid(`${at} must be an array <= ${max}`)
     v.forEach((x, i) => each(x, `${at}[${i}]`))
 }
-const ruleIds = (v, at, opt) => arr(v, at, 100, (x, a) => str(x, a, 64), opt)
 
 function video(v, at) {
     obj(v, at, ['serviceId', 'url', 'isChannel', 'title', 'channelName', 'channelUrl', 'durationSeconds',
@@ -53,50 +54,45 @@ function video(v, at) {
     if (!AI_LABELS.includes(v.aiLabel)) throw new Invalid(`${at}.aiLabel invalid`)
 }
 
-function event(e, at) {
-    obj(e, at, ['type', 'surface', 'contextUrl', 'items', 'video', 'description', 'category', 'tags',
-        'aiLabelText', 'channelSubscriberCount', 'slopScore', 'matchedRules'], ['type', 'surface'])
-    if (e.type === 'list') {
-        if (!['related', 'search', 'list'].includes(e.surface)) throw new Invalid(`${at}.surface invalid`)
-        if (e.surface === 'search' && e.contextUrl !== undefined) throw new Invalid(`${at}.contextUrl not allowed for search`)
-        for (const k of ['video', 'description', 'category', 'tags', 'aiLabelText', 'channelSubscriberCount', 'slopScore', 'matchedRules'])
-            if (e[k] !== undefined) throw new Invalid(`${at}.${k} not allowed in list events`)
-        str(e.contextUrl, `${at}.contextUrl`, 2048, true)
-        arr(e.items, `${at}.items`, 200, (it, a) => {
-            obj(it, a, ['position', 'video', 'slopScore', 'matchedRules'], ['position', 'video', 'slopScore', 'matchedRules'])
-            int(it.position, `${a}.position`)
-            video(it.video, `${a}.video`)
-            num(it.slopScore, `${a}.slopScore`)
-            ruleIds(it.matchedRules, `${a}.matchedRules`)
-        })
-    } else if (e.type === 'page') {
-        if (e.surface !== 'page') throw new Invalid(`${at}.surface must be page`)
-        if (e.items !== undefined || e.contextUrl !== undefined) throw new Invalid(`${at}: items/contextUrl not allowed in page events`)
-        video(e.video, `${at}.video`)
-        str(e.description, `${at}.description`, 2000, true)
-        str(e.category, `${at}.category`, 100, true)
-        arr(e.tags, `${at}.tags`, 30, (t, a) => str(t, a, 200), true)
-        str(e.aiLabelText, `${at}.aiLabelText`, 200, true)
-        int(e.channelSubscriberCount, `${at}.channelSubscriberCount`, true)
-        num(e.slopScore, `${at}.slopScore`, true)
-        ruleIds(e.matchedRules, `${at}.matchedRules`, true)
-    } else throw new Invalid(`${at}.type invalid`)
+function item(it, at) {
+    obj(it, at, ['surface', 'video', 'slopScore', 'matchedRules', 'ruleSetVersion'],
+        ['surface', 'video', 'slopScore', 'matchedRules', 'ruleSetVersion'])
+    if (!SURFACES.includes(it.surface)) throw new Invalid(`${at}.surface invalid`)
+    video(it.video, `${at}.video`)
+    num(it.slopScore, `${at}.slopScore`)
+    arr(it.matchedRules, `${at}.matchedRules`, 100, (x, a) => str(x, a, 64))
+    int(it.ruleSetVersion, `${at}.ruleSetVersion`)
 }
 
-/** @returns null if valid, else an error message */
-function checkBatch(b) {
+/**
+ * @param {object} b parsed batch
+ * @param {{minItems?: number}} [opts] minItems: smallest accepted batch (the client batches >= 50)
+ * @returns null if valid, else an error message
+ */
+function checkBatch(b, opts = {}) {
+    const minItems = opts.minItems ?? DEFAULT_MIN_ITEMS
     try {
-        obj(b, 'batch', ['schemaVersion', 'installToken', 'app', 'ruleSetVersion', 'sentAtHour', 'events'],
-            ['schemaVersion', 'installToken', 'app', 'ruleSetVersion', 'sentAtHour', 'events'])
-        if (b.schemaVersion !== 1) throw new Invalid('schemaVersion must be 1')
-        if (typeof b.installToken !== 'string' || !UUID4.test(b.installToken)) throw new Invalid('installToken must be a UUIDv4')
+        obj(b, 'batch', ['schemaVersion', 'app', 'ruleSet', 'items'], ['schemaVersion', 'app', 'ruleSet', 'items'])
+        if (b.schemaVersion !== 2) throw new Invalid('schemaVersion must be 2')
         obj(b.app, 'app', ['name', 'version'], ['name', 'version'])
         str(b.app.name, 'app.name', 64)
         str(b.app.version, 'app.version', 64)
-        int(b.ruleSetVersion, 'ruleSetVersion')
-        if (typeof b.sentAtHour !== 'string' || isNaN(Date.parse(b.sentAtHour))) throw new Invalid('sentAtHour invalid')
-        if (!Array.isArray(b.events) || !b.events.length || b.events.length > 200) throw new Invalid('events must have 1..200 entries')
-        b.events.forEach((e, i) => event(e, `events[${i}]`))
+        obj(b.ruleSet, 'ruleSet', ['active', 'source', 'applied', 'errors'], ['active', 'source', 'applied', 'errors'])
+        int(b.ruleSet.active, 'ruleSet.active')
+        if (!['bundled', 'remote'].includes(b.ruleSet.source)) throw new Invalid('ruleSet.source invalid')
+        arr(b.ruleSet.applied, 'ruleSet.applied', 10, (x, a) => int(x, a))
+        arr(b.ruleSet.errors, 'ruleSet.errors', 10, (x, a) => {
+            if (typeof x !== 'string' || !CODE.test(x)) throw new Invalid(`${a} must match ${CODE}`)
+        })
+        if (!Array.isArray(b.items) || b.items.length < minItems || b.items.length > MAX_ITEMS)
+            throw new Invalid(`items must have ${minItems}..${MAX_ITEMS} entries`)
+        const seen = new Set()
+        b.items.forEach((it, i) => {
+            item(it, `items[${i}]`)
+            const key = it.video.serviceId + '|' + it.video.url
+            if (seen.has(key)) throw new Invalid(`items[${i}] duplicate video`)
+            seen.add(key)
+        })
         return null
     } catch (e) {
         if (e instanceof Invalid) return e.message
@@ -104,4 +100,4 @@ function checkBatch(b) {
     }
 }
 
-module.exports = { checkBatch, UUID4 }
+module.exports = { checkBatch, MAX_ITEMS, DEFAULT_MIN_ITEMS }
