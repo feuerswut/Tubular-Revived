@@ -105,7 +105,7 @@ Relaxed x1.5, Balanced x1.0, Strong x0.75. The user's action setting caps the re
 The platform AI label is a normal rule (`aiLabel eq ALTERED_OR_SYNTHETIC`). It can also be
 switched off by the user ("use platform AI labels").
 
-## 3. Rule set (`server/hfs-slop/schema/rules.schema.json`)
+## 3. Rule set (`the private repo feuerswut/hfs-tubular-antislop/schema/rules.schema.json`)
 
 ```json
 {
@@ -150,7 +150,7 @@ compile are skipped individually.
   `cache_rollback`, ...; never raw exception messages) and sent once with the next batch as
   debug info, together with the list of applied versions.
 
-## 4. Server and ingestion (`server/hfs-slop/schema/ingest.schema.json`)
+## 4. Server and ingestion (`the private repo feuerswut/hfs-tubular-antislop/schema/ingest.schema.json`)
 
 Server: HFS plugin `tubular-antislop` (future repo `feuerswut/hfs-tubular-antislop`), only the
 canonical path `/~/plugins/tubular-antislop/`, no alias. The app's base URL is the resource
@@ -199,7 +199,7 @@ Server:
   logging for these routes is disabled (`ctx.state.dontLog`).
 - No delete route and no per-client state (no rate limit per token): nothing identifies a
   contributor, so there is nothing to delete by or limit by.
-- Tests: `node --test server/hfs-slop/test/`. It also validates `app/build/slop-sample-batch.json`,
+- Tests: `node --test the private repo feuerswut/hfs-tubular-antislop/test/`. It also validates `app/build/slop-sample-batch.json`,
   which the app unit test `SlopPayloadTest` writes.
 
 ## 5. Privacy notice (one feature, one gate)

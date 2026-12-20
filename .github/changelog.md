@@ -1,6 +1,6 @@
 ## Tubular Revived 0.29.4
 
-Based on NewPipe 0.29.4 (extractor 202612).
+Based on NewPipe 0.29.4 (extractor 202612a).
 
 - Fix: importing or exporting subscriptions no longer crashes (foreground notification used a channel that does not exist) (#23).
 - Fix: issue template links point to the right places (#24).
